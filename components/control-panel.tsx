@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useCallback } from "react"
+import { useTheme } from "next-themes"
 import {
   Play,
   Pause,
@@ -12,7 +13,9 @@ import {
   Eye,
   EyeOff,
   Check,
-  Sparkles,
+  Orbit,
+  Sun,
+  Moon,
 } from "lucide-react"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
@@ -117,7 +120,7 @@ export function ControlPanel({
           </div>
           <div>
             <h1 className="text-sm font-semibold tracking-tight text-white">
-              Chord
+              Orbis
             </h1>
             <p className="text-[11px] text-white/40">
               Modular multiplication art

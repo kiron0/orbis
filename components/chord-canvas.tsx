@@ -235,7 +235,7 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
         const canvas = canvasRef.current
         if (!canvas) return
         const link = document.createElement("a")
-        link.download = `chord-k${stateRef.current.k.toFixed(2)}-n${stateRef.current.n}.png`
+        link.download = `orbis-k${stateRef.current.k.toFixed(2)}-n${stateRef.current.n}.png`
         link.href = canvas.toDataURL("image/png")
         link.click()
       },

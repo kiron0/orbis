@@ -16,14 +16,22 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Chord — Mathematical String Art",
+  title: "Orbis — Mathematical String Art",
   description:
     "Transform simple arithmetic into beautiful geometric art. Explore mesmerizing string art patterns through modular multiplication on a circle.",
   openGraph: {
-    title: "Chord — Mathematical String Art",
+    title: "Orbis — Mathematical String Art",
     description:
       "Interactive modular multiplication visualization. Place n points on a circle, connect i to (i × k) mod n.",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Orbis Mathematical Art",
+      },
+    ],
   },
 }
 
