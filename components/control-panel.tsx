@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetTitle,
   SheetTrigger,
@@ -97,23 +98,31 @@ export function ControlPanel({
         render={
           <button
             id="panel-toggle"
-            aria-label={open ? "Close controls" : "Open controls"}
-            style={{ left: open ? 340 : 0 }}
-            className="fixed top-1/2 z-[60] -translate-y-1/2 rounded-r-lg border border-l-0 border-white/20 bg-zinc-900/95 p-2.5 text-white/85 shadow-lg shadow-black/40 backdrop-blur-xl transition-[left,background-color,color] duration-200 hover:bg-zinc-800 hover:text-white"
+            aria-label="Open controls"
+            className={`fixed top-1/2 left-0 z-[60] -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-opacity hover:bg-zinc-700 ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
           />
         }
       >
-        <ChevronRight
-          className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-        />
+        <ChevronRight className="h-4 w-4" />
       </SheetTrigger>
 
       <SheetContent
         side="left"
         showCloseButton={false}
         showOverlay={false}
-        className="w-[340px] border-white/15 bg-background/95 p-0 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:max-w-[340px]"
+        className="orbis-sidebar w-[340px] border-white/25 bg-background p-0 shadow-2xl shadow-black/70 sm:max-w-[340px]"
       >
+        <SheetClose
+          render={
+            <button
+              aria-label="Close controls"
+              className="absolute top-1/2 left-full z-[60] -ml-px -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-colors hover:bg-zinc-700"
+            />
+          }
+        >
+          <ChevronRight className="h-4 w-4 rotate-180" />
+        </SheetClose>
+
         {/* Header */}
         <div className="flex items-center border-b border-white/15 px-5 py-4">
           <div className="flex items-center gap-3">
