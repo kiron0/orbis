@@ -88,12 +88,7 @@ export function ControlPanel({
   }, [setK, setN])
 
   return (
-    <Sheet
-      open={open}
-      onOpenChange={setOpen}
-      modal={false}
-      disablePointerDismissal
-    >
+    <Sheet open={open} onOpenChange={setOpen} modal={false}>
       <SheetTrigger
         render={
           <button
