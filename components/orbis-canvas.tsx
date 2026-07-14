@@ -8,21 +8,28 @@ import {
   forwardRef,
   useImperativeHandle,
 } from "react"
-import type { ChordState } from "@/hooks/use-chord"
+import type { OrbisState } from "@/hooks/use-orbis"
 
-export interface ChordCanvasHandle {
+export interface OrbisCanvasHandle {
   exportPNG: () => void
   exportSVG: () => void
 }
 
-interface ChordCanvasProps {
-  state: ChordState
+interface OrbisCanvasProps {
+  state: OrbisState
 }
 
 interface Transform {
   x: number
   y: number
   scale: number
+}
+
+interface CirclePoints {
+  n: number
+  radius: number
+  xs: Float32Array
+  ys: Float32Array
 }
 
 /** Parse hex color once, return [r, g, b] 0-255 */
@@ -35,8 +42,28 @@ function parseHex(hex: string): [number, number, number] {
   ]
 }
 
-const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
-  function ChordCanvas({ state }, ref) {
+function createCirclePoints(n: number, radius: number): CirclePoints {
+  const xs = new Float32Array(n)
+  const ys = new Float32Array(n)
+  const step = (Math.PI * 2) / n
+  const cosStep = Math.cos(step)
+  const sinStep = Math.sin(step)
+  let x = 0
+  let y = -1
+
+  for (let i = 0; i < n; i++) {
+    xs[i] = x * radius
+    ys[i] = y * radius
+    const nextX = x * cosStep - y * sinStep
+    y = x * sinStep + y * cosStep
+    x = nextX
+  }
+
+  return { n, radius, xs, ys }
+}
+
+const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
+  function OrbisCanvas({ state }, ref) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const containerRef = useRef<HTMLDivElement>(null)
     const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
@@ -52,7 +79,7 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
 
     // Canvas physical size (set on resize, not every draw)
     const sizeRef = useRef({ width: 0, height: 0, dpr: 1 })
-    const pointsRef = useRef({
+    const pointsRef = useRef<CirclePoints>({
       n: 0,
       radius: 0,
       xs: new Float32Array(0),
@@ -122,22 +149,7 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
       // Coordinates only change with n or viewport radius. Reuse during animation.
       const TWO_PI = Math.PI * 2
       if (pointsRef.current.n !== n || pointsRef.current.radius !== radius) {
-        const xs = new Float32Array(n)
-        const ys = new Float32Array(n)
-        const step = TWO_PI / n
-        const cosStep = Math.cos(step)
-        const sinStep = Math.sin(step)
-        let x = 0
-        let y = -1
-
-        for (let i = 0; i < n; i++) {
-          xs[i] = x * radius
-          ys[i] = y * radius
-          const nextX = x * cosStep - y * sinStep
-          y = x * sinStep + y * cosStep
-          x = nextX
-        }
-        pointsRef.current = { n, radius, xs, ys }
+        pointsRef.current = createCirclePoints(n, radius)
       }
       const { xs, ys } = pointsRef.current
 
@@ -197,11 +209,7 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
 
         ctx.beginPath()
         for (let i = iStart; i < iEnd; i++) {
-          const raw = (i * k) % n
-          // safe positive modulo without Math.round to avoid out-of-bounds
-          let target = raw | 0
-          if (target < 0) target = (target + n) | 0
-          if (target >= n) target = n - 1
+          const target = ((i * k) % n) | 0
 
           ctx.moveTo(xs[i], ys[i])
           ctx.lineTo(xs[target], ys[target])
@@ -295,10 +303,11 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
         const s = stateRef.current
         const tf = transformRef.current
         const radius = Math.min(width, height) * 0.4
-        const points = Array.from({ length: s.n }, (_, i) => {
-          const angle = (Math.PI * 2 * i) / s.n - Math.PI / 2
-          return [Math.cos(angle) * radius, Math.sin(angle) * radius] as const
-        })
+        const points =
+          pointsRef.current.n === s.n && pointsRef.current.radius === radius
+            ? pointsRef.current
+            : createCirclePoints(s.n, radius)
+        const { xs, ys } = points
         const [r1, g1, b1] = parseHex(s.colorStart)
         const [r2, g2, b2] = parseHex(s.colorEnd)
         const bands = Math.min(s.n, 64)
@@ -312,24 +321,20 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
           const end = ((band + 1) * bandSize) | 0
 
           for (let i = start; i < end; i++) {
-            let target = ((i * s.k) % s.n) | 0
-            if (target < 0) target = (target + s.n) | 0
-            if (target >= s.n) target = s.n - 1
+            const target = ((i * s.k) % s.n) | 0
             lines.push(
-              `<line x1="${points[i][0]}" y1="${points[i][1]}" x2="${points[target][0]}" y2="${points[target][1]}" stroke="${color}" />`
+              `<line x1="${xs[i]}" y1="${ys[i]}" x2="${xs[target]}" y2="${ys[target]}" stroke="${color}" />`
             )
           }
         }
 
         const pointRadius = Math.max(1.5, 3 / tf.scale)
-        const pointElements = s.showPoints
-          ? points
-              .map(
-                ([x, y]) =>
-                  `<circle cx="${x}" cy="${y}" r="${pointRadius}" fill="rgba(255,255,255,0.7)" />`
-              )
-              .join("")
-          : ""
+        let pointElements = ""
+        if (s.showPoints) {
+          for (let i = 0; i < s.n; i++) {
+            pointElements += `<circle cx="${xs[i]}" cy="${ys[i]}" r="${pointRadius}" fill="rgba(255,255,255,0.7)" />`
+          }
+        }
         const filter = s.glowEnabled
           ? `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s.glowIntensity / 2}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
           : ""
@@ -455,4 +460,4 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
   }
 )
 
-export default ChordCanvas
+export default OrbisCanvas

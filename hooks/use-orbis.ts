@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { PRESETS, type ChordPreset } from "@/lib/presets"
+import { PRESETS, type PatternPreset } from "@/lib/presets"
 
-export interface ChordState {
+export interface OrbisState {
   k: number
   n: number
   colorStart: string
@@ -18,7 +18,7 @@ export interface ChordState {
   showPoints: boolean
 }
 
-const DEFAULT_STATE: ChordState = {
+const DEFAULT_STATE: OrbisState = {
   k: 2,
   n: 200,
   colorStart: "#06b6d4",
@@ -32,30 +32,59 @@ const DEFAULT_STATE: ChordState = {
   showPoints: false,
 }
 
-function parseSearchParams(params: URLSearchParams): Partial<ChordState> {
-  const result: Partial<ChordState> = {}
-  const k = params.get("k")
-  const n = params.get("n")
-  const cs = params.get("cs")
-  const ce = params.get("ce")
-  const op = params.get("op")
-  const lw = params.get("lw")
-  const glow = params.get("glow")
-  const gi = params.get("gi")
+const LIMITS = {
+  k: [0, 200],
+  n: [2, 1000],
+  opacity: [0.05, 1],
+  lineWidth: [0.2, 5],
+  glowIntensity: [1, 30],
+} as const
 
-  if (k) result.k = parseFloat(k)
-  if (n) result.n = parseInt(n, 10)
-  if (cs) result.colorStart = `#${cs}`
-  if (ce) result.colorEnd = `#${ce}`
-  if (op) result.opacity = parseFloat(op)
-  if (lw) result.lineWidth = parseFloat(lw)
-  if (glow) result.glowEnabled = glow === "1"
-  if (gi) result.glowIntensity = parseFloat(gi)
+function readNumber(
+  params: URLSearchParams,
+  key: string,
+  [min, max]: readonly [number, number],
+  integer = false
+): number | undefined {
+  const raw = params.get(key)
+  if (raw === null) return
+
+  const value = Number(raw)
+  if (!Number.isFinite(value)) return
+
+  const bounded = Math.min(max, Math.max(min, value))
+  return integer ? Math.round(bounded) : bounded
+}
+
+function readColor(params: URLSearchParams, key: string): string | undefined {
+  const value = params.get(key)
+  return value && /^[\da-f]{6}$/i.test(value) ? `#${value}` : undefined
+}
+
+function parseSearchParams(params: URLSearchParams): Partial<OrbisState> {
+  const result: Partial<OrbisState> = {}
+  const k = readNumber(params, "k", LIMITS.k)
+  const n = readNumber(params, "n", LIMITS.n, true)
+  const cs = readColor(params, "cs")
+  const ce = readColor(params, "ce")
+  const op = readNumber(params, "op", LIMITS.opacity)
+  const lw = readNumber(params, "lw", LIMITS.lineWidth)
+  const glow = params.get("glow")
+  const gi = readNumber(params, "gi", LIMITS.glowIntensity)
+
+  if (k !== undefined) result.k = k
+  if (n !== undefined) result.n = n
+  if (cs !== undefined) result.colorStart = cs
+  if (ce !== undefined) result.colorEnd = ce
+  if (op !== undefined) result.opacity = op
+  if (lw !== undefined) result.lineWidth = lw
+  if (glow === "0" || glow === "1") result.glowEnabled = glow === "1"
+  if (gi !== undefined) result.glowIntensity = gi
 
   return result
 }
 
-function stateToParams(state: ChordState): string {
+function stateToParams(state: OrbisState): string {
   const params = new URLSearchParams()
   params.set("k", state.k.toString())
   params.set("n", state.n.toString())
@@ -68,11 +97,11 @@ function stateToParams(state: ChordState): string {
   return params.toString()
 }
 
-export function useChord() {
+export function useOrbis() {
   const searchParams = useSearchParams()
   const animationRef = useRef<number | null>(null)
 
-  const [state, setState] = useState<ChordState>(() => {
+  const [state, setState] = useState<OrbisState>(() => {
     const fromUrl = parseSearchParams(searchParams)
     return { ...DEFAULT_STATE, ...fromUrl }
   })
@@ -121,7 +150,7 @@ export function useChord() {
     setState((prev) => ({ ...prev, isAnimating: !prev.isAnimating }))
   }, [])
 
-  const applyPreset = useCallback((preset: ChordPreset) => {
+  const applyPreset = useCallback((preset: PatternPreset) => {
     setState((prev) => ({
       ...prev,
       k: preset.k,
@@ -153,7 +182,9 @@ export function useChord() {
       lastTime = now
 
       setState((prev) => {
-        const newK = prev.k + prev.animationSpeed * (delta / 16.667)
+        const newK =
+          (prev.k + prev.animationSpeed * (Math.min(delta, 100) / 16.667)) %
+          LIMITS.k[1]
         return { ...prev, k: newK }
       })
 

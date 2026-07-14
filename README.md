@@ -1,21 +1,20 @@
-# Next.js template
+# Orbis
 
-This is a Next.js template with shadcn/ui.
+Interactive mathematical string-art generator. Orbis places `n` points on a
+circle, connects each point `i` to `(i × k) mod n`, then renders result in real
+time.
 
-## Adding components
-
-To add components to your app, run the following command:
+## Development
 
 ```bash
-npx shadcn@latest add button
+bun install
+bun dev
 ```
 
-This will place the ui components in the `components` directory.
+Quality checks:
 
-## Using components
-
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button";
+```bash
+bun run typecheck
+bun run lint
+bun run build
 ```

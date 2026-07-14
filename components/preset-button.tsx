@@ -1,15 +1,15 @@
 "use client"
 
 import { memo, useRef, useEffect } from "react"
-import type { ChordPreset } from "@/lib/presets"
+import type { PatternPreset } from "@/lib/presets"
 
 interface PresetButtonProps {
-  preset: ChordPreset
+  preset: PatternPreset
   isActive: boolean
-  onSelect: (preset: ChordPreset) => void
+  onSelect: (preset: PatternPreset) => void
 }
 
-function drawMiniChord(canvas: HTMLCanvasElement, k: number, n: number) {
+function drawPatternPreview(canvas: HTMLCanvasElement, k: number, n: number) {
   const ctx = canvas.getContext("2d")
   if (!ctx) return
 
@@ -26,30 +26,36 @@ function drawMiniChord(canvas: HTMLCanvasElement, k: number, n: number) {
   const cy = size / 2
   const radius = size * 0.4
 
-  const points: [number, number][] = []
+  const xs = new Float32Array(n)
+  const ys = new Float32Array(n)
+  const step = (2 * Math.PI) / n
+  const cosStep = Math.cos(step)
+  const sinStep = Math.sin(step)
+  let x = 0
+  let y = -1
+
   for (let i = 0; i < n; i++) {
-    const angle = (2 * Math.PI * i) / n - Math.PI / 2
-    points.push([cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius])
+    xs[i] = cx + x * radius
+    ys[i] = cy + y * radius
+    const nextX = x * cosStep - y * sinStep
+    y = x * sinStep + y * cosStep
+    x = nextX
   }
 
   ctx.lineWidth = 0.5
   ctx.globalAlpha = 0.5
+  const gradient = ctx.createLinearGradient(0, 0, size, size)
+  gradient.addColorStop(0, "rgb(6, 182, 212)")
+  gradient.addColorStop(1, "rgb(168, 85, 247)")
+  ctx.strokeStyle = gradient
+  ctx.beginPath()
 
   for (let i = 0; i < n; i++) {
-    const raw = Math.round((i * k) % n)
-    const target = ((raw % n) + n) % n
-    if (!points[i] || !points[target]) continue
-    const t = i / n
-    const r = Math.round(6 + (168 - 6) * t)
-    const g = Math.round(182 + (85 - 182) * t)
-    const b = Math.round(212 + (247 - 212) * t)
-    ctx.strokeStyle = `rgb(${r}, ${g}, ${b})`
-
-    ctx.beginPath()
-    ctx.moveTo(points[i][0], points[i][1])
-    ctx.lineTo(points[target][0], points[target][1])
-    ctx.stroke()
+    const target = ((i * k) % n) | 0
+    ctx.moveTo(xs[i], ys[i])
+    ctx.lineTo(xs[target], ys[target])
   }
+  ctx.stroke()
 }
 
 export const PresetButton = memo(function PresetButton({
@@ -63,7 +69,7 @@ export const PresetButton = memo(function PresetButton({
     if (canvasRef.current) {
       // Use fewer points for preview
       const previewN = Math.min(preset.n, 80)
-      drawMiniChord(canvasRef.current, preset.k, previewN)
+      drawPatternPreview(canvasRef.current, preset.k, previewN)
     }
   }, [preset.k, preset.n])
 

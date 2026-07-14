@@ -1,11 +1,11 @@
-export interface ChordPreset {
+export interface PatternPreset {
   name: string
   k: number
   n: number
   description: string
 }
 
-export const PRESETS: ChordPreset[] = [
+export const PRESETS: PatternPreset[] = [
   { name: "Cardioid", k: 2, n: 200, description: "Heart-shaped curve" },
   { name: "Nephroid", k: 3, n: 200, description: "Kidney shape" },
   { name: "Star", k: 5, n: 100, description: "Five-pointed star" },

@@ -42,11 +42,11 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { PresetButton } from "@/components/preset-button"
-import type { ChordState } from "@/hooks/use-chord"
-import type { ChordPreset } from "@/lib/presets"
+import type { OrbisState } from "@/hooks/use-orbis"
+import type { PatternPreset } from "@/lib/presets"
 
 interface ControlPanelProps {
-  state: ChordState
+  state: OrbisState
   setK: (k: number) => void
   setN: (n: number) => void
   setColorStart: (color: string) => void
@@ -58,9 +58,9 @@ interface ControlPanelProps {
   setShowPoints: (show: boolean) => void
   setAnimationSpeed: (speed: number) => void
   toggleAnimation: () => void
-  applyPreset: (preset: ChordPreset) => void
+  applyPreset: (preset: PatternPreset) => void
   shareUrl: () => string
-  presets: ChordPreset[]
+  presets: PatternPreset[]
   onExport: (format: "png" | "svg") => void
 }
 

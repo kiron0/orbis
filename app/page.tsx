@@ -1,20 +1,20 @@
 "use client"
 
 import { useRef, Suspense } from "react"
-import { useChord } from "@/hooks/use-chord"
-import ChordCanvas from "@/components/chord-canvas"
-import type { ChordCanvasHandle } from "@/components/chord-canvas"
+import { useOrbis } from "@/hooks/use-orbis"
+import OrbisCanvas from "@/components/orbis-canvas"
+import type { OrbisCanvasHandle } from "@/components/orbis-canvas"
 import { ControlPanel } from "@/components/control-panel"
 
-function ChordApp() {
-  const canvasRef = useRef<ChordCanvasHandle>(null)
-  const chord = useChord()
+function OrbisApp() {
+  const canvasRef = useRef<OrbisCanvasHandle>(null)
+  const orbis = useOrbis()
 
   return (
     <div className="relative h-svh w-full overflow-hidden bg-[#09090b]">
-      <ChordCanvas ref={canvasRef} state={chord.state} />
+      <OrbisCanvas ref={canvasRef} state={orbis.state} />
       <ControlPanel
-        {...chord}
+        {...orbis}
         onExport={(format) =>
           format === "png"
             ? canvasRef.current?.exportPNG()
@@ -34,7 +34,7 @@ export default function Page() {
         </div>
       }
     >
-      <ChordApp />
+      <OrbisApp />
     </Suspense>
   )
 }
