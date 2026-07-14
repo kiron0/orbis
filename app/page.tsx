@@ -1,19 +1,36 @@
-import { Button } from "@/components/ui/button"
+"use client"
+
+import { useRef, Suspense } from "react"
+import { useChord } from "@/hooks/use-chord"
+import ChordCanvas from "@/components/chord-canvas"
+import type { ChordCanvasHandle } from "@/components/chord-canvas"
+import { ControlPanel } from "@/components/control-panel"
+
+function ChordApp() {
+  const canvasRef = useRef<ChordCanvasHandle>(null)
+  const chord = useChord()
+
+  return (
+    <div className="relative h-svh w-full overflow-hidden bg-[#09090b]">
+      <ChordCanvas ref={canvasRef} state={chord.state} />
+      <ControlPanel
+        {...chord}
+        onExport={() => canvasRef.current?.exportPNG()}
+      />
+    </div>
+  )
+}
 
 export default function Page() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
+    <Suspense
+      fallback={
+        <div className="flex h-svh items-center justify-center bg-[#09090b]">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-cyan-500 border-t-transparent" />
         </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+      }
+    >
+      <ChordApp />
+    </Suspense>
   )
 }
