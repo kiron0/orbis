@@ -19,6 +19,7 @@ import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -108,16 +109,14 @@ export function ControlPanel({
 
   return (
     <Sheet open={open} onOpenChange={setOpen} modal={false}>
-      <SheetTrigger
-        render={
-          <button
-            id="panel-toggle"
-            aria-label="Open controls"
-            className={`fixed top-1/2 left-0 z-[60] -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-opacity hover:bg-zinc-700 ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
-          />
-        }
-      >
-        <ChevronRight className="h-4 w-4" />
+      <SheetTrigger asChild>
+        <button
+          id="panel-toggle"
+          aria-label="Open controls"
+          className={`fixed top-1/2 left-0 z-[60] -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-opacity hover:bg-zinc-700 ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
       </SheetTrigger>
 
       <SheetContent
@@ -126,15 +125,13 @@ export function ControlPanel({
         showOverlay={false}
         className="orbis-sidebar w-[340px] border-white/25 bg-background p-0 shadow-2xl shadow-black/70 sm:max-w-[340px]"
       >
-        <SheetClose
-          render={
-            <button
-              aria-label="Close controls"
-              className="absolute top-1/2 left-full z-[60] -ml-px -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-colors hover:bg-zinc-700"
-            />
-          }
-        >
-          <ChevronRight className="h-4 w-4 rotate-180" />
+        <SheetClose asChild>
+          <button
+            aria-label="Close controls"
+            className="absolute top-1/2 left-full z-[60] -ml-px -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-colors hover:bg-zinc-700"
+          >
+            <ChevronRight className="h-4 w-4 rotate-180" />
+          </button>
         </SheetClose>
 
         {/* Header */}
@@ -441,14 +438,12 @@ export function ControlPanel({
         {/* Bottom actions */}
         <div className="flex gap-2 border-t border-black/10 p-4 dark:border-white/[0.06]">
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] py-2.5 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white" />
-              }
-            >
-              <Download className="h-3.5 w-3.5" />
-              Export
-              <ChevronDown className="h-3 w-3" />
+            <DropdownMenuTrigger asChild>
+              <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] py-2.5 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+                <Download className="h-3.5 w-3.5" />
+                Export
+                <ChevronDown className="h-3 w-3" />
+              </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" className="min-w-36">
               <DropdownMenuItem onClick={() => onExport("png")}>
@@ -463,23 +458,21 @@ export function ControlPanel({
           </DropdownMenu>
 
           <AlertDialog>
-            <AlertDialogTrigger
-              render={
-                <button
-                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2.5 text-xs transition-all ${
-                    shared
-                      ? "border-green-500/30 bg-green-500/10 text-green-400"
-                      : "border-white/15 bg-white/[0.05] text-white/80 hover:bg-white/10 hover:text-white"
-                  }`}
-                />
-              }
-            >
-              {shared ? (
-                <Check className="h-3.5 w-3.5" />
-              ) : (
-                <Share2 className="h-3.5 w-3.5" />
-              )}
-              {shared ? "Copied!" : "Share"}
+            <AlertDialogTrigger asChild>
+              <button
+                className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2.5 text-xs transition-all ${
+                  shared
+                    ? "border-green-500/30 bg-green-500/10 text-green-400"
+                    : "border-white/15 bg-white/[0.05] text-white/80 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                {shared ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Share2 className="h-3.5 w-3.5" />
+                )}
+                {shared ? "Copied!" : "Share"}
+              </button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -491,9 +484,9 @@ export function ControlPanel({
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogCancel variant="default" onClick={handleShare}>
+                <AlertDialogAction onClick={handleShare}>
                   Copy link
-                </AlertDialogCancel>
+                </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
