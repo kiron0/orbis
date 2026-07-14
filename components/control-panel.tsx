@@ -1,25 +1,25 @@
 "use client"
 
 import { useState, useCallback } from "react"
-import { useTheme } from "next-themes"
+import Image from "next/image"
 import {
   Play,
   Pause,
   Download,
   Share2,
-  ChevronLeft,
   ChevronRight,
   RotateCcw,
-  Eye,
-  EyeOff,
   Check,
-  Orbit,
-  Sun,
-  Moon,
 } from "lucide-react"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { PresetButton } from "@/components/preset-button"
 import type { ChordState } from "@/hooks/use-chord"
 import type { ChordPreset } from "@/lib/presets"
@@ -72,12 +72,7 @@ export function ControlPanel({
   presets,
   onExport,
 }: ControlPanelProps) {
-  const [collapsed, setCollapsed] = useState(() => {
-    if (typeof window !== "undefined") {
-      return window.innerWidth < 768
-    }
-    return false
-  })
+  const [open, setOpen] = useState(true)
   const [shared, setShared] = useState(false)
 
   const handleShare = useCallback(() => {
@@ -92,52 +87,65 @@ export function ControlPanel({
   }, [setK, setN])
 
   return (
-    <>
-      {/* Toggle button (always visible) */}
-      <button
-        id="panel-toggle"
-        onClick={() => setCollapsed(!collapsed)}
-        className="fixed left-0 top-1/2 z-50 -translate-y-1/2 rounded-r-lg border border-l-0 border-white/10 bg-black/60 p-2 text-white/60 backdrop-blur-xl transition-all hover:bg-white/10 hover:text-white"
-        style={{ left: collapsed ? 0 : 340 }}
+    <Sheet
+      open={open}
+      onOpenChange={setOpen}
+      modal={false}
+      disablePointerDismissal
+    >
+      <SheetTrigger
+        render={
+          <button
+            id="panel-toggle"
+            aria-label={open ? "Close controls" : "Open controls"}
+            style={{ left: open ? 340 : 0 }}
+            className="fixed top-1/2 z-[60] -translate-y-1/2 rounded-r-lg border border-l-0 border-white/20 bg-zinc-900/95 p-2.5 text-white/85 shadow-lg shadow-black/40 backdrop-blur-xl transition-[left,background-color,color] duration-200 hover:bg-zinc-800 hover:text-white"
+          />
+        }
       >
-        {collapsed ? (
-          <ChevronRight className="h-4 w-4" />
-        ) : (
-          <ChevronLeft className="h-4 w-4" />
-        )}
-      </button>
+        <ChevronRight
+          className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
+      </SheetTrigger>
 
-      {/* Panel */}
-      <div
-        className={`fixed left-0 top-0 z-40 flex h-full w-[340px] flex-col border-r border-white/[0.06] bg-black/70 backdrop-blur-2xl transition-transform duration-300 ease-out ${
-          collapsed ? "-translate-x-full" : "translate-x-0"
-        }`}
+      <SheetContent
+        side="left"
+        showCloseButton={false}
+        showOverlay={false}
+        className="w-[340px] border-white/15 bg-background/95 p-0 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:max-w-[340px]"
       >
         {/* Header */}
-        <div className="flex items-center gap-3 border-b border-white/[0.06] px-5 py-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 to-violet-500">
-            <Sparkles className="h-4 w-4 text-white" />
-          </div>
-          <div>
-            <h1 className="text-sm font-semibold tracking-tight text-white">
-              Orbis
-            </h1>
-            <p className="text-[11px] text-white/40">
-              Modular multiplication art
-            </p>
+        <div className="flex items-center border-b border-white/15 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <Image
+              src="/logo.png"
+              alt="Orbis Logo"
+              width={32}
+              height={32}
+              priority
+              className="h-8 w-8 rounded-lg border border-border object-cover"
+            />
+            <div>
+              <SheetTitle className="text-sm font-semibold tracking-tight text-white">
+                Orbis
+              </SheetTitle>
+              <p className="text-[11px] text-white/65">
+                Modular multiplication art
+              </p>
+            </div>
           </div>
         </div>
 
         {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin">
+        <div className="flex-1 scrollbar-thin overflow-x-hidden overflow-y-auto">
           <div className="flex flex-col gap-5 p-5">
             {/* Multiplier (k) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-white/70">
+                <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                   Multiplier (k)
                 </label>
-                <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-xs text-cyan-400">
+                <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs text-cyan-500 dark:bg-white/[0.06] dark:text-cyan-400">
                   {state.k.toFixed(3)}
                 </span>
               </div>
@@ -156,10 +164,10 @@ export function ControlPanel({
             {/* Points (n) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-white/70">
+                <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                   Points (n)
                 </label>
-                <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-xs text-violet-400">
+                <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs text-violet-500 dark:bg-white/[0.06] dark:text-violet-400">
                   {state.n}
                 </span>
               </div>
@@ -178,17 +186,17 @@ export function ControlPanel({
             {/* Reset */}
             <button
               onClick={handleReset}
-              className="flex items-center justify-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] py-2 text-xs text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white/80"
+              className="flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/50 dark:hover:bg-white/[0.06] dark:hover:text-white/80"
             >
               <RotateCcw className="h-3 w-3" />
               Reset to cardioid
             </button>
 
-            <Separator className="bg-white/[0.06]" />
+            <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             {/* Animation */}
             <div className="space-y-3">
-              <label className="text-xs font-medium text-white/70">
+              <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Animation
               </label>
               <div className="flex gap-2">
@@ -196,8 +204,8 @@ export function ControlPanel({
                   onClick={toggleAnimation}
                   className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2 text-xs transition-all ${
                     state.isAnimating
-                      ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-400"
-                      : "border-white/[0.06] bg-white/[0.02] text-white/60 hover:bg-white/[0.06]"
+                      ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-500 dark:text-cyan-400"
+                      : "border-black/10 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white"
                   }`}
                 >
                   {state.isAnimating ? (
@@ -211,8 +219,10 @@ export function ControlPanel({
               {state.isAnimating && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-white/50">Speed</span>
-                    <span className="font-mono text-[11px] text-white/40">
+                    <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                      Speed
+                    </span>
+                    <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40">
                       {state.animationSpeed.toFixed(3)}
                     </span>
                   </div>
@@ -230,11 +240,11 @@ export function ControlPanel({
               )}
             </div>
 
-            <Separator className="bg-white/[0.06]" />
+            <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             {/* Colors */}
             <div className="space-y-3">
-              <label className="text-xs font-medium text-white/70">
+              <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Color Palette
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -248,8 +258,8 @@ export function ControlPanel({
                     className={`group relative h-8 rounded-lg border transition-all ${
                       state.colorStart === palette.start &&
                       state.colorEnd === palette.end
-                        ? "border-white/30 scale-105"
-                        : "border-white/[0.06] hover:border-white/20"
+                        ? "scale-105 border-neutral-400 dark:border-white/30"
+                        : "border-black/10 hover:border-neutral-400 dark:border-white/[0.06] dark:hover:border-white/20"
                     }`}
                     style={{
                       background: `linear-gradient(135deg, ${palette.start}, ${palette.end})`,
@@ -260,39 +270,45 @@ export function ControlPanel({
               </div>
               <div className="flex gap-3">
                 <div className="flex flex-1 items-center gap-2">
-                  <label className="text-[11px] text-white/40">Start</label>
+                  <label className="text-[11px] text-neutral-500 dark:text-white/40">
+                    Start
+                  </label>
                   <input
                     type="color"
                     value={state.colorStart}
                     onChange={(e) => setColorStart(e.target.value)}
-                    className="h-6 w-8 cursor-pointer rounded border border-white/10 bg-transparent"
+                    className="h-6 w-8 cursor-pointer rounded border border-black/10 bg-transparent dark:border-white/10"
                   />
                 </div>
                 <div className="flex flex-1 items-center gap-2">
-                  <label className="text-[11px] text-white/40">End</label>
+                  <label className="text-[11px] text-neutral-500 dark:text-white/40">
+                    End
+                  </label>
                   <input
                     type="color"
                     value={state.colorEnd}
                     onChange={(e) => setColorEnd(e.target.value)}
-                    className="h-6 w-8 cursor-pointer rounded border border-white/10 bg-transparent"
+                    className="h-6 w-8 cursor-pointer rounded border border-black/10 bg-transparent dark:border-white/10"
                   />
                 </div>
               </div>
             </div>
 
-            <Separator className="bg-white/[0.06]" />
+            <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             {/* Visual Settings */}
             <div className="space-y-3">
-              <label className="text-xs font-medium text-white/70">
+              <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Visual Settings
               </label>
 
               {/* Opacity */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-white/50">Opacity</span>
-                  <span className="font-mono text-[11px] text-white/40">
+                  <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                    Opacity
+                  </span>
+                  <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40">
                     {(state.opacity * 100).toFixed(0)}%
                   </span>
                 </div>
@@ -311,10 +327,10 @@ export function ControlPanel({
               {/* Line Width */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-white/50">
+                  <span className="text-[11px] text-neutral-500 dark:text-white/50">
                     Line Width
                   </span>
-                  <span className="font-mono text-[11px] text-white/40">
+                  <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40">
                     {state.lineWidth.toFixed(1)}px
                   </span>
                 </div>
@@ -332,7 +348,9 @@ export function ControlPanel({
 
               {/* Glow */}
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-white/50">Glow Effect</span>
+                <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                  Glow Effect
+                </span>
                 <Switch
                   size="sm"
                   checked={state.glowEnabled}
@@ -343,10 +361,10 @@ export function ControlPanel({
               {state.glowEnabled && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-white/50">
+                    <span className="text-[11px] text-neutral-500 dark:text-white/50">
                       Glow Intensity
                     </span>
-                    <span className="font-mono text-[11px] text-white/40">
+                    <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40">
                       {state.glowIntensity.toFixed(0)}
                     </span>
                   </div>
@@ -365,7 +383,9 @@ export function ControlPanel({
 
               {/* Show Points */}
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-white/50">Show Points</span>
+                <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                  Show Points
+                </span>
                 <Switch
                   size="sm"
                   checked={state.showPoints}
@@ -374,11 +394,11 @@ export function ControlPanel({
               </div>
             </div>
 
-            <Separator className="bg-white/[0.06]" />
+            <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             {/* Presets */}
             <div className="space-y-3">
-              <label className="text-xs font-medium text-white/70">
+              <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Presets
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -386,10 +406,8 @@ export function ControlPanel({
                   <PresetButton
                     key={preset.name}
                     preset={preset}
-                    isActive={
-                      state.k === preset.k && state.n === preset.n
-                    }
-                    onClick={() => applyPreset(preset)}
+                    isActive={state.k === preset.k && state.n === preset.n}
+                    onSelect={applyPreset}
                   />
                 ))}
               </div>
@@ -398,10 +416,10 @@ export function ControlPanel({
         </div>
 
         {/* Bottom actions */}
-        <div className="flex gap-2 border-t border-white/[0.06] p-4">
+        <div className="flex gap-2 border-t border-black/10 p-4 dark:border-white/[0.06]">
           <button
             onClick={onExport}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/[0.06] bg-white/[0.02] py-2.5 text-xs text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white"
+            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2.5 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white"
           >
             <Download className="h-3.5 w-3.5" />
             Export PNG
@@ -410,8 +428,8 @@ export function ControlPanel({
             onClick={handleShare}
             className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2.5 text-xs transition-all ${
               shared
-                ? "border-green-500/30 bg-green-500/10 text-green-400"
-                : "border-white/[0.06] bg-white/[0.02] text-white/60 hover:bg-white/[0.06] hover:text-white"
+                ? "border-green-500/30 bg-green-500/10 text-green-500 dark:text-green-400"
+                : "border-black/10 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white"
             }`}
           >
             {shared ? (
@@ -427,7 +445,7 @@ export function ControlPanel({
             )}
           </button>
         </div>
-      </div>
-    </>
+      </SheetContent>
+    </Sheet>
   )
 }

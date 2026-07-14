@@ -51,6 +51,18 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
 
     // Canvas physical size (set on resize, not every draw)
     const sizeRef = useRef({ width: 0, height: 0, dpr: 1 })
+    const pointsRef = useRef({
+      n: 0,
+      radius: 0,
+      xs: new Float32Array(0),
+      ys: new Float32Array(0),
+    })
+    const colorsRef = useRef({
+      start: "",
+      end: "",
+      bands: 0,
+      colors: [] as string[],
+    })
 
     // RAF handle
     const rafRef = useRef<number | null>(null)
@@ -94,26 +106,39 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
       ctx.scale(tf.scale, tf.scale)
 
       const radius = Math.min(width, height) * 0.4
-      const { k, n, colorStart, colorEnd, opacity, lineWidth, glowEnabled, glowIntensity, showPoints } = s
+      const {
+        k,
+        n,
+        colorStart,
+        colorEnd,
+        opacity,
+        lineWidth,
+        glowEnabled,
+        glowIntensity,
+        showPoints,
+      } = s
 
-      // Pre-parse colors ONCE per frame (not per line)
-      const [r1, g1, b1] = parseHex(colorStart)
-      const [r2, g2, b2] = parseHex(colorEnd)
-      const dr = r2 - r1
-      const dg = g2 - g1
-      const db = b2 - b1
-
-      // Pre-compute all point positions into flat typed array (cache-friendly)
+      // Coordinates only change with n or viewport radius. Reuse during animation.
       const TWO_PI = Math.PI * 2
-      const HALF_PI = Math.PI / 2
-      const xs = new Float32Array(n)
-      const ys = new Float32Array(n)
-      const nInv = 1 / n
-      for (let i = 0; i < n; i++) {
-        const angle = TWO_PI * i * nInv - HALF_PI
-        xs[i] = Math.cos(angle) * radius
-        ys[i] = Math.sin(angle) * radius
+      if (pointsRef.current.n !== n || pointsRef.current.radius !== radius) {
+        const xs = new Float32Array(n)
+        const ys = new Float32Array(n)
+        const step = TWO_PI / n
+        const cosStep = Math.cos(step)
+        const sinStep = Math.sin(step)
+        let x = 0
+        let y = -1
+
+        for (let i = 0; i < n; i++) {
+          xs[i] = x * radius
+          ys[i] = y * radius
+          const nextX = x * cosStep - y * sinStep
+          y = x * sinStep + y * cosStep
+          x = nextX
+        }
+        pointsRef.current = { n, radius, xs, ys }
       }
+      const { xs, ys } = pointsRef.current
 
       // Circle outline
       ctx.beginPath()
@@ -134,13 +159,34 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
       // Reduces draw calls from n → NUM_BANDS
       const NUM_BANDS = Math.min(n, 64)
       const bandSize = n / NUM_BANDS
+      const colorCache = colorsRef.current
+
+      if (
+        colorCache.start !== colorStart ||
+        colorCache.end !== colorEnd ||
+        colorCache.bands !== NUM_BANDS
+      ) {
+        const [r1, g1, b1] = parseHex(colorStart)
+        const [r2, g2, b2] = parseHex(colorEnd)
+        const dr = r2 - r1
+        const dg = g2 - g1
+        const db = b2 - b1
+        const colors = Array.from({ length: NUM_BANDS }, (_, band) => {
+          const t = band / NUM_BANDS
+          return `rgb(${(r1 + dr * t) | 0},${(g1 + dg * t) | 0},${(b1 + db * t) | 0})`
+        })
+        colorsRef.current = {
+          start: colorStart,
+          end: colorEnd,
+          bands: NUM_BANDS,
+          colors,
+        }
+      }
+
+      const colors = colorsRef.current.colors
 
       for (let band = 0; band < NUM_BANDS; band++) {
-        const t = band / NUM_BANDS
-        const r = (r1 + dr * t) | 0
-        const g = (g1 + dg * t) | 0
-        const b = (b1 + db * t) | 0
-        const color = `rgb(${r},${g},${b})`
+        const color = colors[band]
 
         ctx.strokeStyle = color
         if (glowEnabled) ctx.shadowColor = color
@@ -152,7 +198,7 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
         for (let i = iStart; i < iEnd; i++) {
           const raw = (i * k) % n
           // safe positive modulo without Math.round to avoid out-of-bounds
-          let target = (raw | 0)
+          let target = raw | 0
           if (target < 0) target = (target + n) | 0
           if (target >= n) target = n - 1
 
@@ -170,8 +216,10 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
         ctx.fillStyle = "rgba(255,255,255,0.7)"
         ctx.beginPath()
         for (let i = 0; i < n; i++) {
-          ctx.moveTo(xs[i] + ptR, ys[i])
-          ctx.arc(xs[i], ys[i], ptR, 0, TWO_PI)
+          const x = xs[i]
+          const y = ys[i]
+          ctx.moveTo(x + ptR, y)
+          ctx.arc(x, y, ptR, 0, TWO_PI)
         }
         ctx.fill()
       }
@@ -293,7 +341,10 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
         const dist = Math.sqrt(dx * dx + dy * dy)
         if (lastPinchDist.current !== null) {
           const tf = transformRef.current
-          const next = Math.max(0.1, Math.min(20, tf.scale * (dist / lastPinchDist.current)))
+          const next = Math.max(
+            0.1,
+            Math.min(20, tf.scale * (dist / lastPinchDist.current))
+          )
           transformRef.current = { ...tf, scale: next }
           setShowReset(true)
           markDirty()
@@ -331,14 +382,14 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
           onTouchEnd={handleTouchEnd}
         />
 
-        <div className="pointer-events-none absolute bottom-4 left-4 select-none font-mono text-xs text-white/30">
+        <div className="pointer-events-none absolute bottom-4 left-4 font-mono text-xs text-white/30 select-none">
           k = {state.k.toFixed(3)} &nbsp;·&nbsp; n = {state.n}
         </div>
 
         {showReset && (
           <button
             onClick={resetView}
-            className="absolute bottom-4 right-4 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-mono text-xs text-white/50 backdrop-blur-md transition-colors hover:bg-white/10 hover:text-white/80"
+            className="absolute right-4 bottom-4 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-mono text-xs text-white/50 backdrop-blur-md transition-colors hover:bg-white/10 hover:text-white/80"
           >
             Reset View
           </button>

@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useSearchParams, useRouter } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { PRESETS, type ChordPreset } from "@/lib/presets"
 
 export interface ChordState {
@@ -70,7 +70,6 @@ function stateToParams(state: ChordState): string {
 
 export function useChord() {
   const searchParams = useSearchParams()
-  const router = useRouter()
   const animationRef = useRef<number | null>(null)
 
   const [state, setState] = useState<ChordState>(() => {

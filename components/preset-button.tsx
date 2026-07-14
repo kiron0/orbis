@@ -1,19 +1,15 @@
 "use client"
 
-import { useRef, useEffect } from "react"
+import { memo, useRef, useEffect } from "react"
 import type { ChordPreset } from "@/lib/presets"
 
 interface PresetButtonProps {
   preset: ChordPreset
   isActive: boolean
-  onClick: () => void
+  onSelect: (preset: ChordPreset) => void
 }
 
-function drawMiniChord(
-  canvas: HTMLCanvasElement,
-  k: number,
-  n: number
-) {
+function drawMiniChord(canvas: HTMLCanvasElement, k: number, n: number) {
   const ctx = canvas.getContext("2d")
   if (!ctx) return
 
@@ -56,7 +52,11 @@ function drawMiniChord(
   }
 }
 
-export function PresetButton({ preset, isActive, onClick }: PresetButtonProps) {
+export const PresetButton = memo(function PresetButton({
+  preset,
+  isActive,
+  onSelect,
+}: PresetButtonProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -69,7 +69,7 @@ export function PresetButton({ preset, isActive, onClick }: PresetButtonProps) {
 
   return (
     <button
-      onClick={onClick}
+      onClick={() => onSelect(preset)}
       className={`group relative flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-all duration-200 ${
         isActive
           ? "border-cyan-500/50 bg-cyan-500/10 shadow-[0_0_15px_rgba(6,182,212,0.15)]"
@@ -86,4 +86,4 @@ export function PresetButton({ preset, isActive, onClick }: PresetButtonProps) {
       </span>
     </button>
   )
-}
+})
