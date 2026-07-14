@@ -410,7 +410,7 @@ export function ControlPanel({
               <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Presets
               </label>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {presets.map((preset) => (
                   <PresetButton
                     key={preset.name}

@@ -389,7 +389,7 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
         {showReset && (
           <button
             onClick={resetView}
-            className="absolute right-4 bottom-4 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-mono text-xs text-white/50 backdrop-blur-md transition-colors hover:bg-white/10 hover:text-white/80"
+            className="absolute right-4 bottom-4 rounded-lg border border-white/25 bg-zinc-800/90 px-3 py-1.5 font-mono text-xs text-white/90 backdrop-blur-md transition-colors hover:bg-zinc-700 hover:text-white"
           >
             Reset View
           </button>
