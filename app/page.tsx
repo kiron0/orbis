@@ -15,7 +15,11 @@ function ChordApp() {
       <ChordCanvas ref={canvasRef} state={chord.state} />
       <ControlPanel
         {...chord}
-        onExport={() => canvasRef.current?.exportPNG()}
+        onExport={(format) =>
+          format === "png"
+            ? canvasRef.current?.exportPNG()
+            : canvasRef.current?.exportSVG()
+        }
       />
     </div>
   )

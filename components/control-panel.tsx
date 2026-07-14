@@ -10,10 +10,29 @@ import {
   ChevronRight,
   RotateCcw,
   Check,
+  ChevronDown,
+  FileCode2,
+  FileImage,
 } from "lucide-react"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Separator } from "@/components/ui/separator"
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   Sheet,
   SheetClose,
@@ -41,7 +60,7 @@ interface ControlPanelProps {
   applyPreset: (preset: ChordPreset) => void
   shareUrl: () => string
   presets: ChordPreset[]
-  onExport: () => void
+  onExport: (format: "png" | "svg") => void
 }
 
 const COLOR_PALETTES = [
@@ -421,33 +440,63 @@ export function ControlPanel({
 
         {/* Bottom actions */}
         <div className="flex gap-2 border-t border-black/10 p-4 dark:border-white/[0.06]">
-          <button
-            onClick={onExport}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2.5 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export PNG
-          </button>
-          <button
-            onClick={handleShare}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2.5 text-xs transition-all ${
-              shared
-                ? "border-green-500/30 bg-green-500/10 text-green-500 dark:text-green-400"
-                : "border-black/10 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white"
-            }`}
-          >
-            {shared ? (
-              <>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] py-2.5 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white" />
+              }
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export
+              <ChevronDown className="h-3 w-3" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="start" className="min-w-36">
+              <DropdownMenuItem onClick={() => onExport("png")}>
+                <FileImage />
+                PNG image
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onExport("svg")}>
+                <FileCode2 />
+                SVG vector
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <AlertDialog>
+            <AlertDialogTrigger
+              render={
+                <button
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2.5 text-xs transition-all ${
+                    shared
+                      ? "border-green-500/30 bg-green-500/10 text-green-400"
+                      : "border-white/15 bg-white/[0.05] text-white/80 hover:bg-white/10 hover:text-white"
+                  }`}
+                />
+              }
+            >
+              {shared ? (
                 <Check className="h-3.5 w-3.5" />
-                Copied!
-              </>
-            ) : (
-              <>
+              ) : (
                 <Share2 className="h-3.5 w-3.5" />
-                Share
-              </>
-            )}
-          </button>
+              )}
+              {shared ? "Copied!" : "Share"}
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Share this design?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Current settings will be encoded into a link and copied to
+                  your clipboard.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel variant="default" onClick={handleShare}>
+                  Copy link
+                </AlertDialogCancel>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </SheetContent>
     </Sheet>

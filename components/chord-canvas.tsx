@@ -12,6 +12,7 @@ import type { ChordState } from "@/hooks/use-chord"
 
 export interface ChordCanvasHandle {
   exportPNG: () => void
+  exportSVG: () => void
 }
 
 interface ChordCanvasProps {
@@ -286,6 +287,61 @@ const ChordCanvas = forwardRef<ChordCanvasHandle, ChordCanvasProps>(
         link.download = `orbis-k${stateRef.current.k.toFixed(2)}-n${stateRef.current.n}.png`
         link.href = canvas.toDataURL("image/png")
         link.click()
+      },
+      exportSVG() {
+        const { width, height } = sizeRef.current
+        if (width === 0 || height === 0) return
+
+        const s = stateRef.current
+        const tf = transformRef.current
+        const radius = Math.min(width, height) * 0.4
+        const points = Array.from({ length: s.n }, (_, i) => {
+          const angle = (Math.PI * 2 * i) / s.n - Math.PI / 2
+          return [Math.cos(angle) * radius, Math.sin(angle) * radius] as const
+        })
+        const [r1, g1, b1] = parseHex(s.colorStart)
+        const [r2, g2, b2] = parseHex(s.colorEnd)
+        const bands = Math.min(s.n, 64)
+        const bandSize = s.n / bands
+        const lines: string[] = []
+
+        for (let band = 0; band < bands; band++) {
+          const t = band / bands
+          const color = `rgb(${(r1 + (r2 - r1) * t) | 0},${(g1 + (g2 - g1) * t) | 0},${(b1 + (b2 - b1) * t) | 0})`
+          const start = (band * bandSize) | 0
+          const end = ((band + 1) * bandSize) | 0
+
+          for (let i = start; i < end; i++) {
+            let target = ((i * s.k) % s.n) | 0
+            if (target < 0) target = (target + s.n) | 0
+            if (target >= s.n) target = s.n - 1
+            lines.push(
+              `<line x1="${points[i][0]}" y1="${points[i][1]}" x2="${points[target][0]}" y2="${points[target][1]}" stroke="${color}" />`
+            )
+          }
+        }
+
+        const pointRadius = Math.max(1.5, 3 / tf.scale)
+        const pointElements = s.showPoints
+          ? points
+              .map(
+                ([x, y]) =>
+                  `<circle cx="${x}" cy="${y}" r="${pointRadius}" fill="rgba(255,255,255,0.7)" />`
+              )
+              .join("")
+          : ""
+        const filter = s.glowEnabled
+          ? `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s.glowIntensity / 2}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
+          : ""
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="#09090b"/>${filter}<g transform="translate(${width / 2 + tf.x} ${height / 2 + tf.y}) scale(${tf.scale})"><circle r="${radius}" fill="none" stroke="rgba(255,255,255,0.04)"/><g fill="none" stroke-width="${s.lineWidth}" opacity="${s.opacity}"${s.glowEnabled ? ' filter="url(#glow)"' : ""}>${lines.join("")}</g>${pointElements}</g></svg>`
+        const url = URL.createObjectURL(
+          new Blob([svg], { type: "image/svg+xml;charset=utf-8" })
+        )
+        const link = document.createElement("a")
+        link.download = `orbis-k${s.k.toFixed(2)}-n${s.n}.svg`
+        link.href = url
+        link.click()
+        URL.revokeObjectURL(url)
       },
     }))
 
