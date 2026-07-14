@@ -204,13 +204,28 @@ export function ControlPanel({
             </div>
 
             {/* Reset */}
-            <button
-              onClick={handleReset}
-              className="flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/50 dark:hover:bg-white/[0.06] dark:hover:text-white/80"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Reset to cardioid
-            </button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <button className="flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/50 dark:hover:bg-white/[0.06] dark:hover:text-white/80">
+                  <RotateCcw className="h-3 w-3" />
+                  Reset to cardioid
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Reset to cardioid?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Multiplier and point count will return to k = 2 and n = 200.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleReset}>
+                    Reset
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
 
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
@@ -220,21 +235,39 @@ export function ControlPanel({
                 Animation
               </label>
               <div className="flex gap-2">
-                <button
-                  onClick={toggleAnimation}
-                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2 text-xs transition-all ${
-                    state.isAnimating
-                      ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-500 dark:text-cyan-400"
-                      : "border-black/10 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white"
-                  }`}
-                >
-                  {state.isAnimating ? (
+                {state.isAnimating ? (
+                  <button
+                    onClick={toggleAnimation}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 py-2 text-xs text-cyan-500 transition-all dark:text-cyan-400"
+                  >
                     <Pause className="h-3.5 w-3.5" />
-                  ) : (
-                    <Play className="h-3.5 w-3.5" />
-                  )}
-                  {state.isAnimating ? "Pause" : "Animate"}
-                </button>
+                    Pause
+                  </button>
+                ) : (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-all hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white">
+                        <Play className="h-3.5 w-3.5" />
+                        Animate
+                      </button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Start animation?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Multiplier will advance continuously at the selected
+                          speed.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={toggleAnimation}>
+                          Start
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
               </div>
               {state.isAnimating && (
                 <div className="space-y-2">
