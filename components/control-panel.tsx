@@ -126,11 +126,19 @@ export function ControlPanel({
           id="panel-toggle"
           aria-label="Open controls"
           className={cn(
-            "fixed top-1/2 left-0 z-[60] -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-opacity hover:bg-zinc-700 outline-none focus:outline-none",
+            "group fixed top-1/2 left-0 z-[60] -translate-y-1/2 rounded-r-3xl border border-l-0 border-white/25 bg-background px-1.5 py-5 text-white shadow-lg shadow-black/50 transition-all hover:bg-zinc-800/90 outline-none focus:outline-none",
             open ? "pointer-events-none opacity-0" : "opacity-100"
           )}
         >
+          <svg className="absolute left-0 bottom-full w-6 h-6 fill-background group-hover:fill-zinc-800/90 transition-colors duration-150 pointer-events-none" viewBox="0 0 24 24">
+            <path d="M 0,0 Q 0,24 24,24 L 0,24 Z" />
+            <path d="M 0,0 Q 0,24 24,24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
+          </svg>
           <ChevronRight className="h-4 w-4" />
+          <svg className="absolute left-0 top-full w-6 h-6 fill-background group-hover:fill-zinc-800/90 transition-colors duration-150 pointer-events-none" viewBox="0 0 24 24">
+            <path d="M 0,24 Q 0,0 24,0 L 0,0 Z" />
+            <path d="M 0,24 Q 0,0 24,0" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
+          </svg>
         </button>
       </SheetTrigger>
 
@@ -144,9 +152,17 @@ export function ControlPanel({
         <SheetClose asChild>
           <button
             aria-label="Close controls"
-            className="absolute top-1/2 left-full z-[60] -ml-px -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-colors hover:bg-zinc-700 outline-none focus:outline-none"
+            className="group absolute top-1/2 left-full z-[60] -ml-px -translate-y-1/2 rounded-r-3xl border border-l-0 border-white/25 bg-background px-1.5 py-5 text-white shadow-lg shadow-black/50 transition-colors hover:bg-zinc-800/90 outline-none focus:outline-none"
           >
+            <svg className="absolute left-0 bottom-full w-6 h-6 fill-background group-hover:fill-zinc-800/90 transition-colors duration-150 pointer-events-none" viewBox="0 0 24 24">
+              <path d="M 0,0 Q 0,24 24,24 L 0,24 Z" />
+              <path d="M 0,0 Q 0,24 24,24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
+            </svg>
             <ChevronRight className="h-4 w-4 rotate-180" />
+            <svg className="absolute left-0 top-full w-6 h-6 fill-background group-hover:fill-zinc-800/90 transition-colors duration-150 pointer-events-none" viewBox="0 0 24 24">
+              <path d="M 0,24 Q 0,0 24,0 L 0,0 Z" />
+              <path d="M 0,24 Q 0,0 24,0" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
+            </svg>
           </button>
         </SheetClose>
 
