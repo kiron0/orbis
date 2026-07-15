@@ -145,7 +145,7 @@ export function ControlPanel({
         <div className="flex items-center border-b border-white/15 px-5 py-4">
           <div className="flex items-center gap-3">
             <Image
-              src="/android-chrome-192x192.png"
+              src="/logo.svg"
               alt="Orbis Logo"
               width={32}
               height={32}
