@@ -27,14 +27,17 @@ describe("share JWT", () => {
   })
 
   test("creates and verifies a signed pattern", () => {
-    const token = createShareToken(state, 1_800_000_000)
-    expect(verifyShareToken(token, 1_800_000_001)).toEqual(state)
+    const token = createShareToken(state, "My design", 1_800_000_000)
+    expect(verifyShareToken(token, 1_800_000_001)).toEqual({
+      title: "My design",
+      state,
+    })
   })
 
   test("rejects malformed and tampered tokens", () => {
     expect(verifyShareToken("not-a-jwt", 1_800_000_001)).toBeNull()
 
-    const token = createShareToken(state, 1_800_000_000)
+    const token = createShareToken(state, "My design", 1_800_000_000)
     const [header, payload, signature] = token.split(".")
     const decoded = JSON.parse(
       Buffer.from(payload, "base64url").toString("utf8")
@@ -45,22 +48,27 @@ describe("share JWT", () => {
   })
 
   test("rejects expired and future-issued tokens", () => {
-    const token = createShareToken(state, 1_800_000_000)
+    const token = createShareToken(state, "My design", 1_800_000_000)
     expect(verifyShareToken(token, 1_800_003_600)).toBeNull()
     expect(verifyShareToken(token, 1_799_999_900)).toBeNull()
   })
 
   test("verifies old links during secret rotation", () => {
-    const oldToken = createShareToken(state, 1_800_000_000)
+    const oldToken = createShareToken(state, "My design", 1_800_000_000)
     process.env.ORBIS_SHARE_SECRET = secondSecret
     process.env.ORBIS_SHARE_SECRET_PREVIOUS = firstSecret
 
-    expect(verifyShareToken(oldToken, 1_800_000_001)).toEqual(state)
-    expect(createShareToken(state, 1_800_000_000)).not.toBe(oldToken)
+    expect(verifyShareToken(oldToken, 1_800_000_001)).toEqual({
+      title: "My design",
+      state,
+    })
+    expect(createShareToken(state, "My design", 1_800_000_000)).not.toBe(
+      oldToken
+    )
   })
 
   test("requires strong signing secrets", () => {
     process.env.ORBIS_SHARE_SECRET = "short"
-    expect(() => createShareToken(state)).toThrow(/32 characters/)
+    expect(() => createShareToken(state, "My design")).toThrow(/32 characters/)
   })
 })

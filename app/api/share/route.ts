@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 
 import { createShareToken, verifyShareToken } from "@/lib/share-jwt"
 import { checkShareRateLimit } from "@/lib/rate-limit"
-import { sharedStateSchema } from "@/lib/share"
+import { shareRequestSchema } from "@/lib/share"
 
 const MAX_BODY_BYTES = 2_048
 
@@ -41,11 +41,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 })
     }
 
-    const state = sharedStateSchema.safeParse(json)
-    if (!state.success) {
+    const shared = shareRequestSchema.safeParse(json)
+    if (!shared.success) {
       return NextResponse.json({ error: "Invalid pattern" }, { status: 400 })
     }
-    return NextResponse.json({ token: createShareToken(state.data) })
+    return NextResponse.json({
+      token: createShareToken(shared.data.state, shared.data.title),
+    })
   } catch {
     return NextResponse.json(
       { error: "Share service unavailable" },
@@ -57,9 +59,9 @@ export async function POST(request: Request) {
 export function GET(request: Request) {
   try {
     const token = new URL(request.url).searchParams.get("token")
-    const state = token ? verifyShareToken(token) : null
-    return state
-      ? NextResponse.json({ state })
+    const shared = token ? verifyShareToken(token) : null
+    return shared
+      ? NextResponse.json(shared)
       : NextResponse.json({ error: "Invalid share token" }, { status: 400 })
   } catch {
     return NextResponse.json(

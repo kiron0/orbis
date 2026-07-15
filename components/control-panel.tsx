@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
 import Image from "next/image"
 import {
   ChevronDown,
@@ -35,6 +35,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import {
   Sheet,
@@ -64,7 +65,7 @@ interface ControlPanelProps {
   setAnimationSpeed: (speed: number) => void
   toggleAnimation: () => void
   applyPreset: (preset: PatternPreset) => void
-  shareUrl: () => Promise<string>
+  shareUrl: (title: string) => Promise<string>
   presets: PatternPreset[]
   onExport: (format: "png" | "svg") => void
 }
@@ -101,14 +102,16 @@ export function ControlPanel({
   presets,
   onExport,
 }: ControlPanelProps) {
+  const [shareTitle, setShareTitle] = useState("")
+
   const handleShare = useCallback(() => {
-    toast.promise(shareUrl(), {
+    toast.promise(shareUrl(shareTitle), {
       loading: "Creating share link…",
       success: "Share link copied",
       error: (error: unknown) =>
         error instanceof Error ? error.message : "Could not share pattern",
     })
-  }, [shareUrl])
+  }, [shareTitle, shareUrl])
 
   const handleReset = useCallback(() => {
     setK(2)
@@ -168,9 +171,9 @@ export function ControlPanel({
           <div className="flex flex-col gap-5 p-5">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+                <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                   Multiplier (k)
-                </label>
+                </Label>
                 <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs text-cyan-500 dark:bg-white/[0.06] dark:text-cyan-400">
                   {formatMultiplier(state.k)}
                 </span>
@@ -189,9 +192,9 @@ export function ControlPanel({
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+                <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                   Points (n)
-                </label>
+                </Label>
                 <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs text-violet-500 dark:bg-white/[0.06] dark:text-violet-400">
                   {state.n}
                 </span>
@@ -234,9 +237,9 @@ export function ControlPanel({
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             <div className="space-y-3">
-              <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+              <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Animation
-              </label>
+              </Label>
               <div className="flex gap-2">
                 <button
                   onClick={toggleAnimation}
@@ -286,9 +289,9 @@ export function ControlPanel({
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             <div className="space-y-3">
-              <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+              <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Color Palette
-              </label>
+              </Label>
               <div className="grid grid-cols-4 gap-2">
                 {COLOR_PALETTES.map((palette) => (
                   <button
@@ -312,10 +315,14 @@ export function ControlPanel({
               </div>
               <div className="flex gap-3">
                 <div className="flex flex-1 items-center gap-2">
-                  <label className="text-[11px] text-neutral-500 dark:text-white/40">
+                  <Label
+                    htmlFor="color-start"
+                    className="text-[11px] text-neutral-500 dark:text-white/40"
+                  >
                     Start
-                  </label>
+                  </Label>
                   <input
+                    id="color-start"
                     type="color"
                     value={state.colorStart}
                     onChange={(e) => setColorStart(e.target.value)}
@@ -323,10 +330,14 @@ export function ControlPanel({
                   />
                 </div>
                 <div className="flex flex-1 items-center gap-2">
-                  <label className="text-[11px] text-neutral-500 dark:text-white/40">
+                  <Label
+                    htmlFor="color-end"
+                    className="text-[11px] text-neutral-500 dark:text-white/40"
+                  >
                     End
-                  </label>
+                  </Label>
                   <input
+                    id="color-end"
                     type="color"
                     value={state.colorEnd}
                     onChange={(e) => setColorEnd(e.target.value)}
@@ -339,9 +350,9 @@ export function ControlPanel({
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             <div className="space-y-3">
-              <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+              <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Visual Settings
-              </label>
+              </Label>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -445,10 +456,10 @@ export function ControlPanel({
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             <div className="space-y-3">
-              <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+              <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Presets
-              </label>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              </Label>
+              <div className="grid grid-cols-3 gap-2">
                 {presets.map((preset) => (
                   <PresetButton
                     key={preset.name}
@@ -499,10 +510,22 @@ export function ControlPanel({
                   Current settings will be encoded into a link and copied to
                   your clipboard.
                 </AlertDialogDescription>
+                <input
+                  value={shareTitle}
+                  onChange={(event) => setShareTitle(event.target.value)}
+                  placeholder="Design title"
+                  maxLength={80}
+                  autoFocus
+                  className="mt-3 h-9 w-full rounded-md border border-white/15 bg-white/[0.05] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/30"
+                  aria-label="Design title"
+                />
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleShare}>
+                <AlertDialogAction
+                  onClick={handleShare}
+                  disabled={!shareTitle.trim()}
+                >
                   Copy link
                 </AlertDialogAction>
               </AlertDialogFooter>

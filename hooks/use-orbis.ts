@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { toast } from "sonner"
-
 import { PRESETS, type PatternPreset } from "@/lib/presets"
 import {
   parseShareLocation,
@@ -117,11 +115,11 @@ export function useOrbis() {
     }))
   }, [])
 
-  const shareUrl = useCallback(async () => {
+  const shareUrl = useCallback(async (title: string) => {
     const response = await fetch("/api/share", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(toSharedState(state)),
+      body: JSON.stringify({ title, state: toSharedState(state) }),
     })
     const result = (await response.json()) as {
       token?: string

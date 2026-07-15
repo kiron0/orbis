@@ -3,7 +3,11 @@ import "server-only"
 import { createHash, createHmac, timingSafeEqual } from "node:crypto"
 import { z } from "zod"
 
-import { sharedStateSchema, type SharedState } from "@/lib/share"
+import {
+  shareTitleSchema,
+  sharedStateSchema,
+  type SharedState,
+} from "@/lib/share"
 
 const DEFAULT_TTL_SECONDS = 60 * 60 * 24 * 365
 const headerSchema = z
@@ -11,12 +15,18 @@ const headerSchema = z
   .strict()
 const payloadSchema = z
   .object({
-    v: z.literal(1),
+    v: z.literal(2),
     iat: z.number().int().nonnegative(),
     exp: z.number().int().positive(),
+    title: shareTitleSchema,
     state: sharedStateSchema,
   })
   .strict()
+
+export interface SharedPattern {
+  title: string
+  state: SharedState
+}
 
 interface SigningKey {
   id: string
@@ -59,15 +69,18 @@ function sign(data: string, secret: string): Buffer {
 
 export function createShareToken(
   state: SharedState,
+  title: string,
   now = Math.floor(Date.now() / 1000)
 ): string {
   const validated = sharedStateSchema.parse(state)
+  const validatedTitle = shareTitleSchema.parse(title)
   const key = readKeys()[0]
   const encodedHeader = encode({ alg: "HS256", typ: "JWT", kid: key.id })
   const encodedPayload = encode({
-    v: 1,
+    v: 2,
     iat: now,
     exp: now + ttlSeconds(),
+    title: validatedTitle,
     state: validated,
   })
   const data = `${encodedHeader}.${encodedPayload}`
@@ -77,7 +90,7 @@ export function createShareToken(
 export function verifyShareToken(
   token: string,
   now = Math.floor(Date.now() / 1000)
-): SharedState | null {
+): SharedPattern | null {
   try {
     const parts = token.split(".")
     if (parts.length !== 3) return null
@@ -98,9 +111,10 @@ export function verifyShareToken(
       return null
     }
 
-    const payload = payloadSchema.safeParse(
-      JSON.parse(Buffer.from(encodedPayload, "base64url").toString("utf8"))
+    const decoded = JSON.parse(
+      Buffer.from(encodedPayload, "base64url").toString("utf8")
     )
+    const payload = payloadSchema.safeParse(decoded)
     if (
       !payload.success ||
       payload.data.iat > now + 60 ||
@@ -108,7 +122,7 @@ export function verifyShareToken(
     ) {
       return null
     }
-    return payload.data.state
+    return { title: payload.data.title, state: payload.data.state }
   } catch {
     return null
   }

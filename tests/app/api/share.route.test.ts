@@ -29,7 +29,7 @@ describe("share API", () => {
           "content-type": "application/json",
           "x-forwarded-for": crypto.randomUUID(),
         },
-        body: JSON.stringify(state),
+        body: JSON.stringify({ title: "My design", state }),
       })
     )
     expect(created.status).toBe(200)
@@ -39,7 +39,10 @@ describe("share API", () => {
       new Request(`http://localhost/api/share?token=${token}`)
     )
     expect(resolved.status).toBe(200)
-    await expect(resolved.json()).resolves.toEqual({ state })
+    await expect(resolved.json()).resolves.toEqual({
+      title: "My design",
+      state,
+    })
   })
 
   test("rejects malformed and oversized bodies", async () => {

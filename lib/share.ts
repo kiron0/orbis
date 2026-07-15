@@ -19,6 +19,15 @@ export const sharedStateSchema = z
 
 export type SharedState = z.infer<typeof sharedStateSchema>
 
+export const shareTitleSchema = z.string().trim().min(1).max(80)
+
+export const shareRequestSchema = z
+  .object({
+    title: shareTitleSchema,
+    state: sharedStateSchema,
+  })
+  .strict()
+
 const tokenParamsSchema = z
   .object({
     share: z
