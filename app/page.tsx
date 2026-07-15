@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, Suspense } from "react"
+import { useRef, useState, Suspense } from "react"
 import { useOrbis } from "@/hooks/use-orbis"
 import OrbisCanvas from "@/components/orbis-canvas"
 import type { OrbisCanvasHandle } from "@/components/orbis-canvas"
@@ -8,13 +8,20 @@ import { ControlPanel } from "@/components/control-panel"
 
 function OrbisApp() {
   const canvasRef = useRef<OrbisCanvasHandle>(null)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const orbis = useOrbis()
 
   return (
     <div className="relative h-svh w-full overflow-hidden bg-[#09090b]">
-      <OrbisCanvas ref={canvasRef} state={orbis.state} />
+      <OrbisCanvas
+        ref={canvasRef}
+        state={orbis.state}
+        sidebarOpen={sidebarOpen}
+      />
       <ControlPanel
         {...orbis}
+        open={sidebarOpen}
+        onOpenChange={setSidebarOpen}
         onExport={(format) =>
           format === "png"
             ? canvasRef.current?.exportPNG()

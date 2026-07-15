@@ -1,7 +1,8 @@
 import { Geist_Mono, Space_Grotesk } from "next/font/google"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 
 import "./globals.css"
+import { ZoomGuard } from "@/components/zoom-guard"
 import { cn } from "@/lib/utils"
 import { siteDescription, siteName, siteUrl } from "@/lib/site"
 
@@ -73,6 +74,13 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -89,7 +97,10 @@ export default function RootLayout({
         spaceGrotesk.variable
       )}
     >
-      <body>{children}</body>
+      <body>
+        <ZoomGuard />
+        {children}
+      </body>
     </html>
   )
 }

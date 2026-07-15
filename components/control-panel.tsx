@@ -43,9 +43,12 @@ import {
 } from "@/components/ui/sheet"
 import { PresetButton } from "@/components/preset-button"
 import type { OrbisState } from "@/hooks/use-orbis"
+import { formatMultiplier } from "@/lib/format"
 import type { PatternPreset } from "@/lib/presets"
 
 interface ControlPanelProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
   state: OrbisState
   setK: (k: number) => void
   setN: (n: number) => void
@@ -56,6 +59,7 @@ interface ControlPanelProps {
   setGlowEnabled: (enabled: boolean) => void
   setGlowIntensity: (intensity: number) => void
   setShowPoints: (show: boolean) => void
+  setShowCircle: (show: boolean) => void
   setAnimationSpeed: (speed: number) => void
   toggleAnimation: () => void
   applyPreset: (preset: PatternPreset) => void
@@ -76,6 +80,8 @@ const COLOR_PALETTES = [
 ]
 
 export function ControlPanel({
+  open,
+  onOpenChange,
   state,
   setK,
   setN,
@@ -86,6 +92,7 @@ export function ControlPanel({
   setGlowEnabled,
   setGlowIntensity,
   setShowPoints,
+  setShowCircle,
   setAnimationSpeed,
   toggleAnimation,
   applyPreset,
@@ -93,7 +100,6 @@ export function ControlPanel({
   presets,
   onExport,
 }: ControlPanelProps) {
-  const [open, setOpen] = useState(true)
   const [shared, setShared] = useState(false)
 
   const handleShare = useCallback(() => {
@@ -108,7 +114,7 @@ export function ControlPanel({
   }, [setK, setN])
 
   return (
-    <Sheet open={open} onOpenChange={setOpen} modal={false}>
+    <Sheet open={open} onOpenChange={onOpenChange} modal={false}>
       <SheetTrigger asChild>
         <button
           id="panel-toggle"
@@ -123,6 +129,7 @@ export function ControlPanel({
         side="left"
         showCloseButton={false}
         showOverlay={false}
+        onInteractOutside={(event) => event.preventDefault()}
         className="orbis-sidebar w-[340px] border-white/25 bg-background p-0 shadow-2xl shadow-black/70 sm:max-w-[340px]"
       >
         <SheetClose asChild>
@@ -166,7 +173,7 @@ export function ControlPanel({
                   Multiplier (k)
                 </label>
                 <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs text-cyan-500 dark:bg-white/[0.06] dark:text-cyan-400">
-                  {state.k.toFixed(3)}
+                  {formatMultiplier(state.k)}
                 </span>
               </div>
               <Slider
@@ -235,39 +242,26 @@ export function ControlPanel({
                 Animation
               </label>
               <div className="flex gap-2">
-                {state.isAnimating ? (
-                  <button
-                    onClick={toggleAnimation}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 py-2 text-xs text-cyan-500 transition-all dark:text-cyan-400"
-                  >
+                <button
+                  onClick={toggleAnimation}
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2 text-xs transition-all ${
+                    state.isAnimating
+                      ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-500 dark:text-cyan-400"
+                      : "border-black/10 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                  }`}
+                >
+                  {state.isAnimating ? (
+                    <>
                     <Pause className="h-3.5 w-3.5" />
                     Pause
-                  </button>
-                ) : (
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-all hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white">
-                        <Play className="h-3.5 w-3.5" />
-                        Animate
-                      </button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Start animation?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Multiplier will advance continuously at the selected
-                          speed.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={toggleAnimation}>
-                          Start
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                )}
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3.5 w-3.5" />
+                      Animate
+                    </>
+                  )}
+                </button>
               </div>
               {state.isAnimating && (
                 <div className="space-y-2">
@@ -443,6 +437,18 @@ export function ControlPanel({
                   size="sm"
                   checked={state.showPoints}
                   onCheckedChange={setShowPoints}
+                />
+              </div>
+
+              {/* Show Circle */}
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                  Show Circle
+                </span>
+                <Switch
+                  size="sm"
+                  checked={state.showCircle}
+                  onCheckedChange={setShowCircle}
                 />
               </div>
             </div>

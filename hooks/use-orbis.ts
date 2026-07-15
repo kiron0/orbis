@@ -16,6 +16,7 @@ export interface OrbisState {
   isAnimating: boolean
   animationSpeed: number
   showPoints: boolean
+  showCircle: boolean
 }
 
 const DEFAULT_STATE: OrbisState = {
@@ -30,6 +31,7 @@ const DEFAULT_STATE: OrbisState = {
   isAnimating: false,
   animationSpeed: 0.005,
   showPoints: false,
+  showCircle: false,
 }
 
 const LIMITS = {
@@ -71,6 +73,8 @@ function parseSearchParams(params: URLSearchParams): Partial<OrbisState> {
   const lw = readNumber(params, "lw", LIMITS.lineWidth)
   const glow = params.get("glow")
   const gi = readNumber(params, "gi", LIMITS.glowIntensity)
+  const points = params.get("points")
+  const circle = params.get("circle")
 
   if (k !== undefined) result.k = k
   if (n !== undefined) result.n = n
@@ -80,6 +84,8 @@ function parseSearchParams(params: URLSearchParams): Partial<OrbisState> {
   if (lw !== undefined) result.lineWidth = lw
   if (glow === "0" || glow === "1") result.glowEnabled = glow === "1"
   if (gi !== undefined) result.glowIntensity = gi
+  if (points === "0" || points === "1") result.showPoints = points === "1"
+  if (circle === "0" || circle === "1") result.showCircle = circle === "1"
 
   return result
 }
@@ -94,6 +100,8 @@ function stateToParams(state: OrbisState): string {
   params.set("lw", state.lineWidth.toString())
   params.set("glow", state.glowEnabled ? "1" : "0")
   params.set("gi", state.glowIntensity.toString())
+  params.set("points", state.showPoints ? "1" : "0")
+  params.set("circle", state.showCircle ? "1" : "0")
   return params.toString()
 }
 
@@ -140,6 +148,10 @@ export function useOrbis() {
 
   const setShowPoints = useCallback((showPoints: boolean) => {
     setState((prev) => ({ ...prev, showPoints }))
+  }, [])
+
+  const setShowCircle = useCallback((showCircle: boolean) => {
+    setState((prev) => ({ ...prev, showCircle }))
   }, [])
 
   const setAnimationSpeed = useCallback((animationSpeed: number) => {
@@ -211,6 +223,7 @@ export function useOrbis() {
     setGlowEnabled,
     setGlowIntensity,
     setShowPoints,
+    setShowCircle,
     setAnimationSpeed,
     toggleAnimation,
     applyPreset,

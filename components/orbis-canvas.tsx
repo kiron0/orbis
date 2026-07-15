@@ -8,7 +8,9 @@ import {
   forwardRef,
   useImperativeHandle,
 } from "react"
+import { Minus, Plus } from "lucide-react"
 import type { OrbisState } from "@/hooks/use-orbis"
+import { formatMultiplier } from "@/lib/format"
 
 export interface OrbisCanvasHandle {
   exportPNG: () => void
@@ -17,6 +19,20 @@ export interface OrbisCanvasHandle {
 
 interface OrbisCanvasProps {
   state: OrbisState
+  sidebarOpen: boolean
+}
+
+const SIDEBAR_WIDTH = 340
+
+function getDrawingArea(width: number, height: number, sidebarOpen: boolean) {
+  const left = sidebarOpen ? Math.min(SIDEBAR_WIDTH, width) : 0
+  const availableWidth = width - left
+
+  return {
+    centerX: left + availableWidth / 2,
+    centerY: height / 2,
+    radius: Math.min(availableWidth, height) * 0.4,
+  }
 }
 
 interface Transform {
@@ -63,7 +79,7 @@ function createCirclePoints(n: number, radius: number): CirclePoints {
 }
 
 const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
-  function OrbisCanvas({ state }, ref) {
+  function OrbisCanvas({ state, sidebarOpen }, ref) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const containerRef = useRef<HTMLDivElement>(null)
     const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
@@ -76,6 +92,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     // Store state in ref so draw() always gets latest without useCallback deps
     const stateRef = useRef(state)
     stateRef.current = state
+    const sidebarOpenRef = useRef(sidebarOpen)
+    sidebarOpenRef.current = sidebarOpen
 
     // Canvas physical size (set on resize, not every draw)
     const sizeRef = useRef({ width: 0, height: 0, dpr: 1 })
@@ -101,7 +119,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     const handleResize = useCallback((width: number, height: number) => {
       const canvas = canvasRef.current
       if (!canvas) return
-      const dpr = window.devicePixelRatio || 1
+      // More than 2x costs a lot during live interaction with no useful gain.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = width * dpr
       canvas.height = height * dpr
       canvas.style.width = `${width}px`
@@ -128,12 +147,17 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       ctx.save()
 
-      const centerX = width / 2 + tf.x
-      const centerY = height / 2 + tf.y
+      const drawingArea = getDrawingArea(
+        width,
+        height,
+        sidebarOpenRef.current
+      )
+      const centerX = drawingArea.centerX + tf.x
+      const centerY = drawingArea.centerY + tf.y
       ctx.translate(centerX, centerY)
       ctx.scale(tf.scale, tf.scale)
 
-      const radius = Math.min(width, height) * 0.4
+      const radius = drawingArea.radius
       const {
         k,
         n,
@@ -144,6 +168,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         glowEnabled,
         glowIntensity,
         showPoints,
+        showCircle,
       } = s
 
       // Coordinates only change with n or viewport radius. Reuse during animation.
@@ -153,20 +178,46 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       }
       const { xs, ys } = pointsRef.current
 
-      // Circle outline
-      ctx.beginPath()
-      ctx.arc(0, 0, radius, 0, TWO_PI)
-      ctx.strokeStyle = "rgba(255,255,255,0.04)"
-      ctx.lineWidth = 1
-      ctx.shadowBlur = 0
-      ctx.stroke()
+      if (showCircle) {
+        ctx.beginPath()
+        ctx.arc(0, 0, radius, 0, TWO_PI)
+        ctx.strokeStyle = "rgba(255,255,255,0.35)"
+        ctx.lineWidth = 1 / tf.scale
+        ctx.shadowBlur = 0
+        ctx.stroke()
+      }
 
       ctx.lineWidth = lineWidth
-      ctx.globalAlpha = opacity
 
+      // A shadow on every color band makes one frame run dozens of expensive
+      // blur passes. Draw two broad glow passes, then crisp color bands.
       if (glowEnabled) {
+        const glowColors = [colorStart, colorEnd]
+        const half = Math.ceil(n / 2)
+
+        ctx.globalAlpha = opacity * 0.55
         ctx.shadowBlur = glowIntensity
+
+        for (let glowBand = 0; glowBand < 2; glowBand++) {
+          const start = glowBand * half
+          const end = Math.min(n, start + half)
+          const color = glowColors[glowBand]
+
+          ctx.beginPath()
+          for (let i = start; i < end; i++) {
+            const target = ((i * k) % n) | 0
+            ctx.moveTo(xs[i], ys[i])
+            ctx.lineTo(xs[target], ys[target])
+          }
+          ctx.strokeStyle = color
+          ctx.shadowColor = color
+          ctx.stroke()
+        }
+
+        ctx.shadowBlur = 0
       }
+
+      ctx.globalAlpha = opacity
 
       // Batch lines by color band (NUM_BANDS paths instead of n paths)
       // Reduces draw calls from n → NUM_BANDS
@@ -202,8 +253,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         const color = colors[band]
 
         ctx.strokeStyle = color
-        if (glowEnabled) ctx.shadowColor = color
-
         const iStart = (band * bandSize) | 0
         const iEnd = ((band + 1) * bandSize) | 0
 
@@ -256,7 +305,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     // Redraw when state changes
     useEffect(() => {
       markDirty()
-    }, [state, markDirty])
+    }, [state, sidebarOpen, markDirty])
 
     // Resize observer
     useEffect(() => {
@@ -292,7 +341,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         const canvas = canvasRef.current
         if (!canvas) return
         const link = document.createElement("a")
-        link.download = `orbis-k${stateRef.current.k.toFixed(2)}-n${stateRef.current.n}.png`
+        link.download = `orbis-k${formatMultiplier(stateRef.current.k)}-n${stateRef.current.n}.png`
         link.href = canvas.toDataURL("image/png")
         link.click()
       },
@@ -302,7 +351,12 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
         const s = stateRef.current
         const tf = transformRef.current
-        const radius = Math.min(width, height) * 0.4
+        const drawingArea = getDrawingArea(
+          width,
+          height,
+          sidebarOpenRef.current
+        )
+        const radius = drawingArea.radius
         const points =
           pointsRef.current.n === s.n && pointsRef.current.radius === radius
             ? pointsRef.current
@@ -338,12 +392,15 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         const filter = s.glowEnabled
           ? `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s.glowIntensity / 2}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
           : ""
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="#09090b"/>${filter}<g transform="translate(${width / 2 + tf.x} ${height / 2 + tf.y}) scale(${tf.scale})"><circle r="${radius}" fill="none" stroke="rgba(255,255,255,0.04)"/><g fill="none" stroke-width="${s.lineWidth}" opacity="${s.opacity}"${s.glowEnabled ? ' filter="url(#glow)"' : ""}>${lines.join("")}</g>${pointElements}</g></svg>`
+        const circleElement = s.showCircle
+          ? `<circle r="${radius}" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="${1 / tf.scale}"/>`
+          : ""
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="#09090b"/>${filter}<g transform="translate(${drawingArea.centerX + tf.x} ${drawingArea.centerY + tf.y}) scale(${tf.scale})">${circleElement}<g fill="none" stroke-width="${s.lineWidth}" opacity="${s.opacity}"${s.glowEnabled ? ' filter="url(#glow)"' : ""}>${lines.join("")}</g>${pointElements}</g></svg>`
         const url = URL.createObjectURL(
           new Blob([svg], { type: "image/svg+xml;charset=utf-8" })
         )
         const link = document.createElement("a")
-        link.download = `orbis-k${s.k.toFixed(2)}-n${s.n}.svg`
+        link.download = `orbis-k${formatMultiplier(s.k)}-n${s.n}.svg`
         link.href = url
         link.click()
         URL.revokeObjectURL(url)
@@ -353,20 +410,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     // ── Input handlers — mutate ref directly, no setState ────────────────────
     const isPanning = useRef(false)
     const panStart = useRef({ x: 0, y: 0 })
-    const lastPinchDist = useRef<number | null>(null)
-
-    const handleWheel = useCallback(
-      (e: React.WheelEvent) => {
-        e.preventDefault()
-        const factor = e.deltaY > 0 ? 0.93 : 1.07
-        const tf = transformRef.current
-        const next = Math.max(0.1, Math.min(20, tf.scale * factor))
-        transformRef.current = { ...tf, scale: next }
-        setShowReset(true)
-        markDirty()
-      },
-      [markDirty]
-    )
 
     const handlePointerDown = useCallback((e: React.PointerEvent) => {
       if (e.button !== 0) return
@@ -393,37 +436,22 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       isPanning.current = false
     }, [])
 
-    const handleTouchMove = useCallback(
-      (e: React.TouchEvent) => {
-        if (e.touches.length !== 2) return
-        e.preventDefault()
-        const dx = e.touches[0].clientX - e.touches[1].clientX
-        const dy = e.touches[0].clientY - e.touches[1].clientY
-        const dist = Math.sqrt(dx * dx + dy * dy)
-        if (lastPinchDist.current !== null) {
-          const tf = transformRef.current
-          const next = Math.max(
-            0.1,
-            Math.min(20, tf.scale * (dist / lastPinchDist.current))
-          )
-          transformRef.current = { ...tf, scale: next }
-          setShowReset(true)
-          markDirty()
-        }
-        lastPinchDist.current = dist
-      },
-      [markDirty]
-    )
-
-    const handleTouchEnd = useCallback(() => {
-      lastPinchDist.current = null
-    }, [])
-
     const resetView = useCallback(() => {
       transformRef.current = { x: 0, y: 0, scale: 1 }
       setShowReset(false)
       markDirty()
     }, [markDirty])
+
+    const zoomBy = useCallback(
+      (factor: number) => {
+        const tf = transformRef.current
+        const scale = Math.max(0.1, Math.min(20, tf.scale * factor))
+        transformRef.current = { ...tf, scale }
+        setShowReset(scale !== 1 || tf.x !== 0 || tf.y !== 0)
+        markDirty()
+      },
+      [markDirty]
+    )
 
     return (
       <div
@@ -434,17 +462,33 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         <canvas
           ref={canvasRef}
           className="h-full w-full cursor-grab active:cursor-grabbing"
-          onWheel={handleWheel}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
         />
 
         <div className="pointer-events-none absolute bottom-4 left-4 font-mono text-xs text-white/30 select-none">
-          k = {state.k.toFixed(3)} &nbsp;·&nbsp; n = {state.n}
+          k = {formatMultiplier(state.k)} &nbsp;·&nbsp; n = {state.n}
+        </div>
+
+        <div className="absolute top-4 right-4 flex overflow-hidden rounded-lg border border-white/25 bg-zinc-800/90 text-white shadow-lg backdrop-blur-md">
+          <button
+            type="button"
+            onClick={() => zoomBy(1 / 1.2)}
+            aria-label="Zoom out"
+            className="p-2.5 transition-colors hover:bg-zinc-700"
+          >
+            <Minus className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => zoomBy(1.2)}
+            aria-label="Zoom in"
+            className="border-l border-white/20 p-2.5 transition-colors hover:bg-zinc-700"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
         </div>
 
         {showReset && (
