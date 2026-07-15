@@ -5,6 +5,7 @@ import Image from "next/image"
 import {
   ChevronDown,
   ChevronRight,
+  ChevronUp,
   Download,
   FileCode2,
   FileImage,
@@ -12,6 +13,8 @@ import {
   Play,
   RotateCcw,
   Share2,
+  SlidersHorizontal,
+  Sparkles,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -94,6 +97,8 @@ const COLOR_PALETTES = [
 const SIDEBAR_TAB_PATH =
   "M .5,0 C .5,10.6 2.5,15.6 15.8,15.6 C 22.9,15.6 28,21.1 28,28.1 L 28,53 C 28,60 22.9,65.5 15.8,65.5 C 2.5,65.5 .5,70.4 .5,81"
 
+type MobileSection = "create" | "style" | "more"
+
 function SidebarTabShape() {
   return (
     <svg
@@ -136,6 +141,16 @@ export function ControlPanel({
   const [shareTitle, setShareTitle] = useState("")
   const [showPalette, setShowPalette] = useState(false)
   const [showPresets, setShowPresets] = useState(false)
+  const [mobileSection, setMobileSection] = useState<MobileSection>("create")
+
+  const openMobileSection = (section: MobileSection) => {
+    if (open && mobileSection === section) {
+      onOpenChange(false)
+      return
+    }
+    setMobileSection(section)
+    onOpenChange(true)
+  }
 
   const handleShare = useCallback(() => {
     toast.promise(shareUrl(shareTitle), {
@@ -158,12 +173,16 @@ export function ControlPanel({
           id="panel-toggle"
           aria-label="Open controls"
           className={cn(
-            "fixed top-1/2 left-0 z-[60] flex h-[81px] w-[29px] -translate-y-1/2 items-center justify-center bg-transparent text-white outline-none focus:outline-none",
+            "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-[60] flex h-12 -translate-x-1/2 items-center justify-center gap-2 rounded-full border border-white/20 bg-zinc-900/90 px-5 text-xs font-medium text-white shadow-xl shadow-black/40 backdrop-blur-xl outline-none focus:outline-none sm:top-1/2 sm:bottom-auto sm:left-0 sm:h-[81px] sm:w-[29px] sm:-translate-x-0 sm:-translate-y-1/2 sm:gap-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:shadow-none sm:backdrop-blur-none",
             open ? "pointer-events-none opacity-0" : "opacity-100"
           )}
         >
-          <SidebarTabShape />
-          <ChevronRight className="relative z-10 h-4 w-4" />
+          <span className="hidden sm:block">
+            <SidebarTabShape />
+          </span>
+          <SlidersHorizontal className="h-4 w-4 sm:hidden" />
+          <span className="sm:hidden">Controls</span>
+          <ChevronRight className="relative z-10 hidden h-4 w-4 sm:block" />
         </button>
       </SheetTrigger>
 
@@ -172,19 +191,35 @@ export function ControlPanel({
         showCloseButton={false}
         showOverlay={false}
         onInteractOutside={(event) => event.preventDefault()}
-        className="orbis-sidebar bg-background !w-[90vw] border-white/25 p-0 shadow-2xl shadow-black/70 sm:w-[340px]"
+        className="orbis-sidebar bg-background w-[340px] border-white/25 p-0 shadow-2xl shadow-black/70"
       >
         <SheetClose asChild>
           <button
             aria-label="Close controls"
-            className="absolute top-1/2 left-full z-[60] -ml-px flex h-[81px] w-[29px] -translate-y-1/2 items-center justify-center bg-transparent text-white outline-none focus:outline-none"
+            className="absolute z-[60] hidden h-[81px] w-[29px] items-center justify-center bg-transparent outline-none focus:outline-none sm:top-1/2 sm:left-full sm:-ml-px sm:flex sm:-translate-y-1/2"
           >
             <SidebarTabShape />
             <ChevronRight className="relative z-10 h-4 w-4 rotate-180" />
           </button>
         </SheetClose>
 
-        <div className="flex items-center border-b border-white/15 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-black/10 bg-neutral-900/40 px-4 py-3 sm:hidden dark:border-white/10">
+          <span className="text-xs font-semibold tracking-wider text-neutral-800 dark:text-white">
+            {mobileSection === "create" && "Create Pattern"}
+            {mobileSection === "style" && "Style Settings"}
+            {mobileSection === "more" && "Share & Export"}
+          </span>
+          <SheetClose asChild>
+            <button
+              aria-label="Close"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 bg-neutral-50 text-neutral-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-white"
+            >
+              <ChevronUp className="h-3.5 w-3.5" />
+            </button>
+          </SheetClose>
+        </div>
+
+        <div className="hidden items-center border-b border-white/15 px-5 py-4 sm:flex">
           <div className="flex items-center gap-3">
             <Image
               src="/logo.svg"
@@ -206,8 +241,13 @@ export function ControlPanel({
         </div>
 
         <div className="flex-1 scrollbar-thin overflow-x-hidden overflow-y-auto">
-          <div className="flex flex-col gap-5 p-5">
-            <div className="space-y-3">
+          <div className="flex flex-col gap-4 p-4 sm:gap-5 sm:p-5">
+            <div
+              className={cn(
+                "space-y-3",
+                mobileSection !== "create" && "max-sm:hidden"
+              )}
+            >
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="multiplier"
@@ -232,7 +272,12 @@ export function ControlPanel({
                 step={0.01}
               />
             </div>
-            <div className="space-y-3">
+            <div
+              className={cn(
+                "space-y-3",
+                mobileSection !== "create" && "max-sm:hidden"
+              )}
+            >
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="point-count"
@@ -257,30 +302,38 @@ export function ControlPanel({
                 step={1}
               />
             </div>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <button className="flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/50 dark:hover:bg-white/[0.06] dark:hover:text-white/80">
-                  <RotateCcw className="h-3 w-3" />
-                  Reset to cardioid
-                </button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Reset to cardioid?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Multiplier and point count will return to k = 2 and n = 200.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleReset}>
-                    Reset
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-            <Separator className="bg-black/10 dark:bg-white/[0.06]" />
-            <div className="space-y-3">
+            <div className={cn(mobileSection !== "create" && "max-sm:hidden")}>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <button className="flex w-full items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/50 dark:hover:bg-white/[0.06] dark:hover:text-white/80">
+                    <RotateCcw className="h-3 w-3" />
+                    Reset to cardioid
+                  </button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Reset to cardioid?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Multiplier and point count will return to k = 2 and n =
+                      200.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleReset}>
+                      Reset
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+            <Separator className="bg-black/10 max-sm:hidden dark:bg-white/[0.06]" />
+            <div
+              className={cn(
+                "space-y-3",
+                mobileSection !== "create" && "max-sm:hidden"
+              )}
+            >
               <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Animation
               </h2>
@@ -331,8 +384,13 @@ export function ControlPanel({
                 </div>
               )}
             </div>
-            <Separator className="bg-black/10 dark:bg-white/[0.06]" />{" "}
-            <div className="space-y-3">
+            <Separator className="bg-black/10 max-sm:hidden dark:bg-white/[0.06]" />{" "}
+            <div
+              className={cn(
+                "space-y-3",
+                mobileSection !== "style" && "max-sm:hidden"
+              )}
+            >
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-palette"
@@ -408,8 +466,13 @@ export function ControlPanel({
                 </>
               )}
             </div>
-            <Separator className="bg-black/10 dark:bg-white/[0.06]" />
-            <div className="space-y-3">
+            <Separator className="bg-black/10 max-sm:hidden dark:bg-white/[0.06]" />
+            <div
+              className={cn(
+                "space-y-3",
+                mobileSection !== "style" && "max-sm:hidden"
+              )}
+            >
               <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Visual Settings
               </h2>
@@ -533,8 +596,13 @@ export function ControlPanel({
                 />
               </div>
             </div>
-            <Separator className="bg-black/10 dark:bg-white/[0.06]" />
-            <div className="space-y-3">
+            <Separator className="bg-black/10 max-sm:hidden dark:bg-white/[0.06]" />
+            <div
+              className={cn(
+                "space-y-3",
+                mobileSection !== "style" && "max-sm:hidden"
+              )}
+            >
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-presets"
@@ -564,10 +632,78 @@ export function ControlPanel({
                 </div>
               )}
             </div>
+            <div
+              className={cn(
+                "space-y-6 sm:hidden",
+                mobileSection !== "more" && "hidden"
+              )}
+            >
+              <div>
+                <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
+                  Share Design
+                </h2>
+                <p className="mt-1 text-[11px] text-neutral-500 dark:text-white/40">
+                  Copy a link to share current pattern settings.
+                </p>
+                <div className="mt-3 space-y-3">
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="share-title-mobile"
+                      className="text-[11px] text-neutral-500 dark:text-white/40"
+                    >
+                      Design Title
+                    </Label>
+                    <input
+                      id="share-title-mobile"
+                      value={shareTitle}
+                      onChange={(event) => setShareTitle(event.target.value)}
+                      placeholder="My awesome pattern"
+                      maxLength={80}
+                      className="h-9 w-full rounded-md border border-black/10 bg-neutral-50 px-3 text-xs text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-neutral-300 dark:border-white/15 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white/30"
+                    />
+                  </div>
+                  <button
+                    onClick={handleShare}
+                    disabled={!shareTitle.trim()}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 py-2 text-xs font-medium text-cyan-500 hover:bg-cyan-500/20 disabled:pointer-events-none disabled:opacity-50 dark:text-cyan-400"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    Copy Share Link
+                  </button>
+                </div>
+              </div>
+
+              <Separator className="bg-black/10 dark:bg-white/[0.06]" />
+
+              <div>
+                <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
+                  Export
+                </h2>
+                <p className="mt-1 text-[11px] text-neutral-500 dark:text-white/40">
+                  Download high-quality image or vector files.
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => onExport("png")}
+                    className="flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"
+                  >
+                    <FileImage className="h-3.5 w-3.5" />
+                    PNG Image
+                  </button>
+                  <button
+                    onClick={() => onExport("svg")}
+                    className="flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"
+                  >
+                    <FileCode2 className="h-3.5 w-3.5" />
+                    SVG Vector
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="flex gap-2 border-t border-black/10 p-4 dark:border-white/[0.06]">
+        <div className="hidden gap-2 border-t border-black/10 p-4 sm:flex dark:border-white/[0.06]">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] py-2.5 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white">
@@ -628,6 +764,37 @@ export function ControlPanel({
           </AlertDialog>
         </div>
       </SheetContent>
+
+      <nav
+        aria-label="Pattern controls"
+        className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-1/2 z-[70] grid h-16 w-48 -translate-x-1/2 grid-cols-3 rounded-full border border-white/15 bg-zinc-900/90 p-1 shadow-2xl shadow-black/50 backdrop-blur-xl sm:hidden"
+      >
+        {(
+          [
+            ["create", SlidersHorizontal, "Create"],
+            ["style", Sparkles, "Style"],
+            ["more", Share2, "Share"],
+          ] as const
+        ).map(([section, Icon, label]) => {
+          const active = open && mobileSection === section
+          return (
+            <button
+              key={section}
+              type="button"
+              aria-label={label}
+              aria-pressed={active}
+              onClick={() => openMobileSection(section)}
+              className={cn(
+                "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-full py-2.5 text-[9px] text-white/50 transition-colors",
+                active && "bg-white/10 text-cyan-400"
+              )}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{label}</span>
+            </button>
+          )
+        })}
+      </nav>
     </Sheet>
   )
 }

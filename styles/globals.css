@@ -166,6 +166,27 @@
   color: rgb(255 255 255 / 0.9) !important;
 }
 
+@media (max-width: 639px) {
+  .orbis-sidebar {
+    inset: auto 0.5rem calc(max(0.5rem, env(safe-area-inset-bottom)) + 4.5rem) !important;
+    width: calc(100% - 1rem) !important;
+    height: 30svh !important;
+    max-width: none !important;
+    border-right: 0 !important;
+    border-top: 1px solid rgb(255 255 255 / 0.25) !important;
+    border: 1px solid rgb(255 255 255 / 0.2) !important;
+    border-radius: 1.25rem;
+  }
+
+  .orbis-sidebar[data-state="open"] {
+    animation-name: slide-in-from-bottom, fade-in !important;
+  }
+
+  .orbis-sidebar[data-state="closed"] {
+    animation: none !important;
+  }
+}
+
 input[type="color"] {
   -webkit-appearance: none;
   appearance: none;

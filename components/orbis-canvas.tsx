@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react"
-import { Minus, Plus } from "lucide-react"
+import { Minus, Plus, RotateCcw } from "lucide-react"
 
 import { formatMultiplier } from "@/lib/format"
 import { authorName, authorUrl } from "@/lib/site"
@@ -29,14 +29,16 @@ const SIDEBAR_WIDTH = 340
 const K_MAX = 200
 
 function getDrawingArea(width: number, height: number, sidebarOpen: boolean) {
-  const isMobile = width < 768
+  const isMobile = width < 640
   const left = sidebarOpen && !isMobile ? Math.min(SIDEBAR_WIDTH, width) : 0
   const availableWidth = width - left
+  const bottom = sidebarOpen && isMobile ? height * 0.28 + 88 : 0
+  const availableHeight = height - bottom
 
   return {
     centerX: left + availableWidth / 2,
-    centerY: height / 2,
-    radius: Math.min(availableWidth, height) * 0.4,
+    centerY: availableHeight / 2,
+    radius: Math.min(availableWidth, availableHeight) * 0.4,
   }
 }
 
@@ -488,30 +490,92 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
     const isPanning = useRef(false)
     const panStart = useRef({ x: 0, y: 0 })
+    const activePointers = useRef<{ id: number; x: number; y: number }[]>([])
+    const initialDistance = useRef<number>(0)
+    const initialScale = useRef<number>(1)
+
+    useEffect(() => {
+      const canvas = canvasRef.current
+      if (!canvas) return
+      const handleWheel = (e: WheelEvent) => {
+        e.preventDefault()
+      }
+      canvas.addEventListener("wheel", handleWheel, { passive: false })
+      return () => canvas.removeEventListener("wheel", handleWheel)
+    }, [])
 
     const handlePointerDown = useCallback((e: React.PointerEvent) => {
-      if (e.button !== 0) return
-      isPanning.current = true
-      panStart.current = { x: e.clientX, y: e.clientY }
+      activePointers.current.push({
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+      })
       ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+
+      if (activePointers.current.length === 1) {
+        if (e.button !== 0) {
+          activePointers.current = []
+          return
+        }
+        isPanning.current = true
+        panStart.current = { x: e.clientX, y: e.clientY }
+      } else if (activePointers.current.length === 2) {
+        isPanning.current = false
+        const p1 = activePointers.current[0]
+        const p2 = activePointers.current[1]
+        initialDistance.current = Math.hypot(p2.x - p1.x, p2.y - p1.y)
+        initialScale.current = transformRef.current.scale
+      }
     }, [])
 
     const handlePointerMove = useCallback(
       (e: React.PointerEvent) => {
-        if (!isPanning.current) return
-        const dx = e.clientX - panStart.current.x
-        const dy = e.clientY - panStart.current.y
-        panStart.current = { x: e.clientX, y: e.clientY }
-        const tf = transformRef.current
-        transformRef.current = { ...tf, x: tf.x + dx, y: tf.y + dy }
-        setShowReset(true)
-        markDirty()
+        activePointers.current = activePointers.current.map((p) =>
+          p.id === e.pointerId ? { ...p, x: e.clientX, y: e.clientY } : p
+        )
+
+        if (activePointers.current.length === 2) {
+          const p1 = activePointers.current[0]
+          const p2 = activePointers.current[1]
+          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y)
+          if (initialDistance.current > 0) {
+            const factor = dist / initialDistance.current
+            const tf = transformRef.current
+            const scale = Math.max(
+              0.1,
+              Math.min(20, initialScale.current * factor)
+            )
+            transformRef.current = { ...tf, scale }
+            setShowReset(scale !== 1 || tf.x !== 0 || tf.y !== 0)
+            markDirty()
+          }
+        } else if (isPanning.current && activePointers.current.length === 1) {
+          const dx = e.clientX - panStart.current.x
+          const dy = e.clientY - panStart.current.y
+          panStart.current = { x: e.clientX, y: e.clientY }
+          const tf = transformRef.current
+          transformRef.current = { ...tf, x: tf.x + dx, y: tf.y + dy }
+          setShowReset(true)
+          markDirty()
+        }
       },
       [markDirty]
     )
 
-    const handlePointerUp = useCallback(() => {
-      isPanning.current = false
+    const handlePointerUp = useCallback((e: React.PointerEvent) => {
+      activePointers.current = activePointers.current.filter(
+        (p) => p.id !== e.pointerId
+      )
+      if (activePointers.current.length < 2) {
+        initialDistance.current = 0
+      }
+      if (activePointers.current.length === 0) {
+        isPanning.current = false
+      } else if (activePointers.current.length === 1) {
+        const remaining = activePointers.current[0]
+        panStart.current = { x: remaining.x, y: remaining.y }
+        isPanning.current = true
+      }
     }, [])
 
     const resetView = useCallback(() => {
@@ -546,7 +610,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           onPointerCancel={handlePointerUp}
         />
 
-        <div className="absolute bottom-4 left-4 flex flex-col items-start gap-2 text-xs text-white/30">
+        <div className="absolute bottom-4 left-4 hidden flex-col items-start gap-2 text-xs text-white/30 sm:flex">
           <span className="pointer-events-none font-mono select-none">
             k = {formatMultiplier(state.k)} &nbsp;·&nbsp; n = {state.n}
           </span>
@@ -563,7 +627,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           </div>
         </div>
 
-        <div className="absolute top-4 right-4 flex overflow-hidden rounded-lg border border-white/25 bg-zinc-800/90 text-white shadow-lg backdrop-blur-md">
+        <div className="absolute top-4 right-4 hidden overflow-hidden rounded-lg border border-white/25 bg-zinc-800/90 text-white shadow-lg backdrop-blur-md sm:flex">
           <button
             type="button"
             onClick={() => zoomBy(1 / 1.2)}
@@ -583,12 +647,21 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         </div>
 
         {showReset && (
-          <button
-            onClick={resetView}
-            className="absolute right-4 bottom-4 rounded-lg border border-white/25 bg-zinc-800/90 px-3 py-1.5 font-mono text-xs text-white/90 backdrop-blur-md transition-colors hover:bg-zinc-700 hover:text-white"
-          >
-            Reset View
-          </button>
+          <>
+            <button
+              onClick={resetView}
+              className="absolute right-4 bottom-4 hidden rounded-lg border border-white/25 bg-zinc-800/90 px-3 py-1.5 font-mono text-xs text-white/90 backdrop-blur-md transition-colors hover:bg-zinc-700 hover:text-white sm:block"
+            >
+              Reset View
+            </button>
+            <button
+              onClick={resetView}
+              aria-label="Reset view"
+              className="absolute top-4 right-4 rounded-lg border border-white/25 bg-zinc-800/90 p-2 text-white/90 backdrop-blur-md transition-colors hover:bg-zinc-700 hover:text-white sm:hidden"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+          </>
         )}
       </div>
     )

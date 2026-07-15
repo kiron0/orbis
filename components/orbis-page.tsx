@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useRef, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
@@ -58,9 +58,13 @@ function InvalidShare() {
 
 function OrbisApp() {
   const canvasRef = useRef<OrbisCanvasHandle>(null)
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const orbis = useOrbis()
   const isPreview = orbis.mode === "preview"
+
+  useEffect(() => {
+    setSidebarOpen(!window.matchMedia("(max-width: 639px)").matches)
+  }, [])
 
   if (orbis.mode === "invalid") return <InvalidShare />
   if (orbis.mode === "loading") return <OrbisSkeleton />
