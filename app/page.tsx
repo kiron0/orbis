@@ -1,10 +1,11 @@
 "use client"
 
-import { useRef, useState, Suspense } from "react"
+import { Suspense, useRef, useState } from "react"
+
 import { useOrbis } from "@/hooks/use-orbis"
+import { ControlPanel } from "@/components/control-panel"
 import OrbisCanvas from "@/components/orbis-canvas"
 import type { OrbisCanvasHandle } from "@/components/orbis-canvas"
-import { ControlPanel } from "@/components/control-panel"
 
 function OrbisApp() {
   const canvasRef = useRef<OrbisCanvasHandle>(null)

@@ -1,6 +1,7 @@
 "use client"
 
-import { memo, useRef, useEffect } from "react"
+import { memo, useEffect, useRef } from "react"
+
 import type { PatternPreset } from "@/lib/presets"
 
 interface PresetButtonProps {

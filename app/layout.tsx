@@ -1,10 +1,11 @@
-import { Geist_Mono, Space_Grotesk } from "next/font/google"
 import type { Metadata, Viewport } from "next"
+import { Geist_Mono, Space_Grotesk } from "next/font/google"
 
 import "@/styles/globals.css"
-import { ZoomGuard } from "@/components/zoom-guard"
-import { cn } from "@/lib/utils"
+
 import { siteDescription, siteName, siteUrl } from "@/lib/site"
+import { cn } from "@/lib/utils"
+import { ZoomGuard } from "@/components/zoom-guard"
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],

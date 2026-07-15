@@ -1,22 +1,23 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useCallback, useState } from "react"
 import Image from "next/image"
 import {
-  Play,
-  Pause,
-  Download,
-  Share2,
-  ChevronRight,
-  RotateCcw,
   Check,
   ChevronDown,
+  ChevronRight,
+  Download,
   FileCode2,
   FileImage,
+  Pause,
+  Play,
+  RotateCcw,
+  Share2,
 } from "lucide-react"
-import { Slider } from "@/components/ui/slider"
-import { Switch } from "@/components/ui/switch"
-import { Separator } from "@/components/ui/separator"
+
+import { formatMultiplier } from "@/lib/format"
+import type { PatternPreset } from "@/lib/presets"
+import type { OrbisState } from "@/hooks/use-orbis"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +35,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Separator } from "@/components/ui/separator"
 import {
   Sheet,
   SheetClose,
@@ -41,10 +43,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { Slider } from "@/components/ui/slider"
+import { Switch } from "@/components/ui/switch"
 import { PresetButton } from "@/components/preset-button"
-import type { OrbisState } from "@/hooks/use-orbis"
-import { formatMultiplier } from "@/lib/format"
-import type { PatternPreset } from "@/lib/presets"
 
 interface ControlPanelProps {
   open: boolean
@@ -130,7 +131,7 @@ export function ControlPanel({
         showCloseButton={false}
         showOverlay={false}
         onInteractOutside={(event) => event.preventDefault()}
-        className="orbis-sidebar w-[340px] border-white/25 bg-background p-0 shadow-2xl shadow-black/70 sm:max-w-[340px]"
+        className="orbis-sidebar bg-background w-[340px] border-white/25 p-0 shadow-2xl shadow-black/70 sm:max-w-[340px]"
       >
         <SheetClose asChild>
           <button
