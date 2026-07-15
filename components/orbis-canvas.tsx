@@ -379,6 +379,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       animId = requestAnimationFrame(tick)
 
       return () => cancelAnimationFrame(animId)
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [state.isAnimating, drawFrame])
 
     useEffect(() => {
