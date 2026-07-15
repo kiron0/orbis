@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { verifyShareToken } from "@/lib/share-jwt"
+import { siteName } from "@/lib/site"
 import OrbisPage from "@/components/orbis-page"
 
 interface PageProps {
@@ -15,11 +16,12 @@ export async function generateMetadata({
 
   const shared = verifyShareToken(share)
   if (!shared?.title) return {}
+  const title = `${shared.title} | ${siteName}`
 
   return {
-    title: shared.title,
-    openGraph: { title: shared.title },
-    twitter: { title: shared.title },
+    title: { absolute: title },
+    openGraph: { title },
+    twitter: { title },
   }
 }
 
