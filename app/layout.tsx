@@ -3,6 +3,8 @@ import { Geist_Mono, Space_Grotesk } from "next/font/google"
 
 import "@/styles/globals.css"
 
+import { Providers } from "@/providers"
+
 import {
   authorName,
   authorUrl,
@@ -12,8 +14,6 @@ import {
   siteUrl,
 } from "@/lib/site"
 import { cn } from "@/lib/utils"
-import { Toaster } from "@/components/ui/sonner"
-import { PageGuard } from "@/components/page-guard"
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -127,9 +127,7 @@ export default function RootLayout({
       )}
     >
       <body>
-        <PageGuard />
-        {children}
-        <Toaster />
+        <Providers>{children}</Providers>
       </body>
     </html>
   )
