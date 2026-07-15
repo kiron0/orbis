@@ -25,8 +25,8 @@ export interface OrbisState {
 const DEFAULT_STATE: OrbisState = {
   k: 2,
   n: 200,
-  colorStart: "#06b6d4",
-  colorEnd: "#a855f7",
+  colorStart: "#4f46e5",
+  colorEnd: "#f43f5e",
   opacity: 0.6,
   lineWidth: 1,
   glowEnabled: true,

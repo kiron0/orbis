@@ -72,15 +72,24 @@ interface ControlPanelProps {
 }
 
 const COLOR_PALETTES = [
-  { start: "#06b6d4", end: "#a855f7", name: "Cyan Violet" },
-  { start: "#f43f5e", end: "#f97316", name: "Rose Orange" },
-  { start: "#10b981", end: "#06b6d4", name: "Emerald Cyan" },
-  { start: "#8b5cf6", end: "#ec4899", name: "Violet Pink" },
-  { start: "#3b82f6", end: "#06b6d4", name: "Blue Cyan" },
-  { start: "#f59e0b", end: "#ef4444", name: "Amber Red" },
-  { start: "#22d3ee", end: "#22d3ee", name: "Mono Cyan" },
-  { start: "#ffffff", end: "#ffffff", name: "White" },
+  { start: "#4f46e5", end: "#f43f5e", name: "Midnight Neon" },
+  { start: "#818cf8", end: "#c084fc", name: "Nebula Purple" },
+  { start: "#d946ef", end: "#06b6d4", name: "Cyber Teal" },
+  { start: "#b45309", end: "#2dd4bf", name: "Copper Patina" },
+  { start: "#f43f5e", end: "#fcd34d", name: "Sunset Silk" },
+  { start: "#c2410c", end: "#f472b6", name: "Desert Rose" },
+  { start: "#0ea5e9", end: "#22c55e", name: "Boreal Glow" },
+  { start: "#2563eb", end: "#93c5fd", name: "Ocean Deep" },
+  { start: "#a78bfa", end: "#e0e7ff", name: "Lavender Mist" },
+  { start: "#f43f5e", end: "#fda4af", name: "Coral Peach" },
+  { start: "#065f46", end: "#34d399", name: "Forest Mint" },
+  { start: "#ea580c", end: "#facc15", name: "Solar Flare" },
+  { start: "#6b21a8", end: "#db2777", name: "Royal Plum" },
+  { start: "#c084fc", end: "#fbcfe8", name: "Aura Quartz" },
+  { start: "#94a3b8", end: "#e2e8f0", name: "Platinum" },
+  { start: "#ffffff", end: "#ffffff", name: "White Light" },
 ]
+
 
 const SIDEBAR_TAB_PATH =
   "M .5,0 C .5,10.6 2.5,15.6 15.8,15.6 C 22.9,15.6 28,21.1 28,28.1 L 28,53 C 28,60 22.9,65.5 15.8,65.5 C 2.5,65.5 .5,70.4 .5,81"
@@ -125,6 +134,8 @@ export function ControlPanel({
   onExport,
 }: ControlPanelProps) {
   const [shareTitle, setShareTitle] = useState("")
+  const [showPalette, setShowPalette] = useState(false)
+  const [showPresets, setShowPresets] = useState(false)
 
   const handleShare = useCallback(() => {
     toast.promise(shareUrl(shareTitle), {
@@ -325,66 +336,81 @@ export function ControlPanel({
               )}
             </div>
 
-            <Separator className="bg-black/10 dark:bg-white/[0.06]" />
-
-            <div className="space-y-3">
-              <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
-                Color Palette
-              </h2>
-              <div className="grid grid-cols-4 gap-2">
-                {COLOR_PALETTES.map((palette) => (
-                  <button
-                    key={palette.name}
-                    onClick={() => {
-                      setColorStart(palette.start)
-                      setColorEnd(palette.end)
-                    }}
-                    className={cn(
-                      "group relative h-8 rounded-lg border transition-all",
-                      state.colorStart === palette.start &&
-                        state.colorEnd === palette.end
-                        ? "scale-105 border-neutral-400 dark:border-white/30"
-                        : "border-black/10 hover:border-neutral-400 dark:border-white/[0.06] dark:hover:border-white/20"
-                    )}
-                    style={{
-                      background: `linear-gradient(135deg, ${palette.start}, ${palette.end})`,
-                    }}
-                    title={palette.name}
-                  />
-                ))}
+            <Separator className="bg-black/10 dark:bg-white/[0.06]" />             <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <Label
+                  htmlFor="show-palette"
+                  className="cursor-pointer text-xs font-medium text-neutral-700 dark:text-white/70"
+                >
+                  Color Palette
+                </Label>
+                <Switch
+                  id="show-palette"
+                  aria-label="Show color palette"
+                  size="sm"
+                  className="cursor-pointer"
+                  checked={showPalette}
+                  onCheckedChange={setShowPalette}
+                />
               </div>
-              <div className="flex gap-3">
-                <div className="flex flex-1 items-center gap-2">
-                  <Label
-                    htmlFor="color-start"
-                    className="text-[11px] text-neutral-500 dark:text-white/40"
-                  >
-                    Start
-                  </Label>
-                  <input
-                    id="color-start"
-                    type="color"
-                    value={state.colorStart}
-                    onChange={(e) => setColorStart(e.target.value)}
-                    className="h-6 w-8 cursor-pointer rounded border border-black/10 bg-transparent dark:border-white/10"
-                  />
-                </div>
-                <div className="flex flex-1 items-center gap-2">
-                  <Label
-                    htmlFor="color-end"
-                    className="text-[11px] text-neutral-500 dark:text-white/40"
-                  >
-                    End
-                  </Label>
-                  <input
-                    id="color-end"
-                    type="color"
-                    value={state.colorEnd}
-                    onChange={(e) => setColorEnd(e.target.value)}
-                    className="h-6 w-8 cursor-pointer rounded border border-black/10 bg-transparent dark:border-white/10"
-                  />
-                </div>
-              </div>
+              {showPalette && (
+                <>
+                  <div className="grid grid-cols-4 gap-2">
+                    {COLOR_PALETTES.map((palette) => (
+                      <button
+                        key={palette.name}
+                        onClick={() => {
+                          setColorStart(palette.start)
+                          setColorEnd(palette.end)
+                        }}
+                        className={cn(
+                          "group relative h-8 rounded-lg border transition-all",
+                          state.colorStart === palette.start &&
+                            state.colorEnd === palette.end
+                            ? "scale-105 border-neutral-400 dark:border-white/30"
+                            : "border-black/10 hover:border-neutral-400 dark:border-white/[0.06] dark:hover:border-white/20"
+                        )}
+                        style={{
+                          background: `linear-gradient(135deg, ${palette.start}, ${palette.end})`,
+                        }}
+                        title={palette.name}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex gap-3">
+                    <div className="flex flex-1 items-center gap-2">
+                      <Label
+                        htmlFor="color-start"
+                        className="text-[11px] text-neutral-500 dark:text-white/40"
+                      >
+                        Start
+                      </Label>
+                      <input
+                        id="color-start"
+                        type="color"
+                        value={state.colorStart}
+                        onChange={(e) => setColorStart(e.target.value)}
+                        className="h-6 w-8 cursor-pointer rounded border border-black/10 bg-transparent dark:border-white/10"
+                      />
+                    </div>
+                    <div className="flex flex-1 items-center gap-2">
+                      <Label
+                        htmlFor="color-end"
+                        className="text-[11px] text-neutral-500 dark:text-white/40"
+                      >
+                        End
+                      </Label>
+                      <input
+                        id="color-end"
+                        type="color"
+                        value={state.colorEnd}
+                        onChange={(e) => setColorEnd(e.target.value)}
+                        className="h-6 w-8 cursor-pointer rounded border border-black/10 bg-transparent dark:border-white/10"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
@@ -441,7 +467,7 @@ export function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="glow-enabled"
-                  className="text-[11px] text-neutral-500 dark:text-white/50"
+                  className="cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
                 >
                   Glow Effect
                 </Label>
@@ -449,6 +475,7 @@ export function ControlPanel({
                   id="glow-enabled"
                   aria-label="Glow effect"
                   size="sm"
+                  className="cursor-pointer"
                   checked={state.glowEnabled}
                   onCheckedChange={setGlowEnabled}
                 />
@@ -481,7 +508,7 @@ export function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-points"
-                  className="text-[11px] text-neutral-500 dark:text-white/50"
+                  className="cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
                 >
                   Show Points
                 </Label>
@@ -489,6 +516,7 @@ export function ControlPanel({
                   id="show-points"
                   aria-label="Show points"
                   size="sm"
+                  className="cursor-pointer"
                   checked={state.showPoints}
                   onCheckedChange={setShowPoints}
                 />
@@ -497,7 +525,7 @@ export function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-circle"
-                  className="text-[11px] text-neutral-500 dark:text-white/50"
+                  className="cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
                 >
                   Show Circle
                 </Label>
@@ -505,6 +533,7 @@ export function ControlPanel({
                   id="show-circle"
                   aria-label="Show circle"
                   size="sm"
+                  className="cursor-pointer"
                   checked={state.showCircle}
                   onCheckedChange={setShowCircle}
                 />
@@ -514,19 +543,34 @@ export function ControlPanel({
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             <div className="space-y-3">
-              <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
-                Presets
-              </h2>
-              <div className="grid grid-cols-3 gap-2">
-                {presets.map((preset) => (
-                  <PresetButton
-                    key={preset.name}
-                    preset={preset}
-                    isActive={state.k === preset.k && state.n === preset.n}
-                    onSelect={applyPreset}
-                  />
-                ))}
+              <div className="flex items-center justify-between">
+                <Label
+                  htmlFor="show-presets"
+                  className="cursor-pointer text-xs font-medium text-neutral-700 dark:text-white/70"
+                >
+                  Presets
+                </Label>
+                <Switch
+                  id="show-presets"
+                  aria-label="Show presets"
+                  size="sm"
+                  className="cursor-pointer"
+                  checked={showPresets}
+                  onCheckedChange={setShowPresets}
+                />
               </div>
+              {showPresets && (
+                <div className="grid grid-cols-3 gap-2">
+                  {presets.map((preset) => (
+                    <PresetButton
+                      key={preset.name}
+                      preset={preset}
+                      isActive={state.k === preset.k && state.n === preset.n}
+                      onSelect={applyPreset}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
