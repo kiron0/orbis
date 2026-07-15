@@ -11,6 +11,7 @@ import {
 import { Minus, Plus } from "lucide-react"
 
 import { formatMultiplier } from "@/lib/format"
+import { authorName, authorUrl } from "@/lib/site"
 import type { OrbisState } from "@/hooks/use-orbis"
 
 export interface OrbisCanvasHandle {
@@ -490,8 +491,21 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           onPointerCancel={handlePointerUp}
         />
 
-        <div className="pointer-events-none absolute bottom-4 left-4 font-mono text-xs text-white/30 select-none">
-          k = {formatMultiplier(state.k)} &nbsp;·&nbsp; n = {state.n}
+        <div className="absolute bottom-4 left-4 flex flex-col items-start gap-2 text-xs text-white/30">
+          <span className="pointer-events-none font-mono select-none">
+            k = {formatMultiplier(state.k)} &nbsp;·&nbsp; n = {state.n}
+          </span>
+          <div className="flex items-center gap-1">
+            by
+            <a
+              href={authorUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-cyan-400"
+            >
+              {authorName}
+            </a>
+          </div>
         </div>
 
         <div className="absolute top-4 right-4 flex overflow-hidden rounded-lg border border-white/25 bg-zinc-800/90 text-white shadow-lg backdrop-blur-md">
@@ -499,7 +513,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
             type="button"
             onClick={() => zoomBy(1 / 1.2)}
             aria-label="Zoom out"
-            className="p-2.5 transition-colors hover:bg-zinc-700"
+            className="p-1.5 transition-colors hover:bg-zinc-700"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -507,7 +521,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
             type="button"
             onClick={() => zoomBy(1.2)}
             aria-label="Zoom in"
-            className="border-l border-white/20 p-2.5 transition-colors hover:bg-zinc-700"
+            className="border-l border-white/20 p-1.5 transition-colors hover:bg-zinc-700"
           >
             <Plus className="h-4 w-4" />
           </button>

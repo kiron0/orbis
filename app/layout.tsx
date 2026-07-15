@@ -3,7 +3,13 @@ import { Geist_Mono, Space_Grotesk } from "next/font/google"
 
 import "@/styles/globals.css"
 
-import { siteDescription, siteName, siteUrl } from "@/lib/site"
+import {
+  authorName,
+  authorUrl,
+  siteDescription,
+  siteName,
+  siteUrl,
+} from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { ZoomGuard } from "@/components/zoom-guard"
 
@@ -25,6 +31,7 @@ export const metadata: Metadata = {
   },
   description: siteDescription,
   applicationName: siteName,
+  authors: [{ name: authorName, url: authorUrl }],
   keywords: [
     "mathematical string art",
     "modular multiplication",
@@ -57,8 +64,8 @@ export const metadata: Metadata = {
     "msapplication-TileImage": "/mstile-150x150.png",
   },
   category: "education",
-  creator: siteName,
-  publisher: siteName,
+  creator: authorName,
+  publisher: authorName,
   robots: {
     index: true,
     follow: true,
