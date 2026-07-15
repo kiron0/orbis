@@ -64,7 +64,7 @@ interface ControlPanelProps {
   setAnimationSpeed: (speed: number) => void
   toggleAnimation: () => void
   applyPreset: (preset: PatternPreset) => void
-  shareUrl: () => string
+  shareUrl: () => Promise<string>
   presets: PatternPreset[]
   onExport: (format: "png" | "svg") => void
 }
@@ -103,10 +103,14 @@ export function ControlPanel({
 }: ControlPanelProps) {
   const [shared, setShared] = useState(false)
 
-  const handleShare = useCallback(() => {
-    shareUrl()
-    setShared(true)
-    setTimeout(() => setShared(false), 2000)
+  const handleShare = useCallback(async () => {
+    try {
+      await shareUrl()
+      setShared(true)
+      setTimeout(() => setShared(false), 2000)
+    } catch {
+      setShared(false)
+    }
   }, [shareUrl])
 
   const handleReset = useCallback(() => {

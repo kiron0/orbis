@@ -4,7 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 
 import { PRESETS, type PatternPreset } from "@/lib/presets"
-import { parseShareParams, stateToShareParams } from "@/lib/share"
+import {
+  parseShareLocation,
+  sharedStateSchema,
+  toSharedState,
+} from "@/lib/share"
 
 export interface OrbisState {
   k: number
@@ -47,12 +51,13 @@ const LIMITS = {
 export function useOrbis() {
   const searchParams = useSearchParams()
   const animationRef = useRef<number | null>(null)
-  const share = parseShareParams(searchParams)
+  const share = parseShareLocation(searchParams)
+  const shareToken = share.mode === "loading" ? share.token : null
+  const [mode, setMode] = useState<"edit" | "loading" | "preview" | "invalid">(
+    share.mode
+  )
 
-  const [state, setState] = useState<OrbisState>(() => {
-    const fromUrl = share.mode === "preview" ? share.state : {}
-    return { ...DEFAULT_STATE, ...fromUrl }
-  })
+  const [state, setState] = useState<OrbisState>(DEFAULT_STATE)
 
   const setK = useCallback((k: number) => {
     setState((prev) => ({ ...prev, k }))
@@ -111,11 +116,41 @@ export function useOrbis() {
     }))
   }, [])
 
-  const shareUrl = useCallback(() => {
-    const url = `${window.location.origin}${window.location.pathname}?${stateToShareParams(state)}`
-    navigator.clipboard.writeText(url)
+  const shareUrl = useCallback(async () => {
+    const response = await fetch("/api/share", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(toSharedState(state)),
+    })
+    if (!response.ok) throw new Error("Could not create share link")
+    const result = (await response.json()) as { token: string }
+    const url = `${window.location.origin}${window.location.pathname}?share=${result.token}`
+    await navigator.clipboard.writeText(url)
     return url
   }, [state])
+
+  useEffect(() => {
+    if (!shareToken) return
+
+    const controller = new AbortController()
+    fetch(`/api/share?token=${encodeURIComponent(shareToken)}`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Invalid share token")
+        const result = (await response.json()) as { state: unknown }
+        const parsed = sharedStateSchema.safeParse(result.state)
+        if (!parsed.success) throw new Error("Invalid shared pattern")
+        setState((current) => ({ ...current, ...parsed.data }))
+        setMode("preview")
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return
+        setMode("invalid")
+      })
+
+    return () => controller.abort()
+  }, [shareToken])
 
   useEffect(() => {
     if (!state.isAnimating) {
@@ -152,7 +187,7 @@ export function useOrbis() {
   }, [state.isAnimating, state.animationSpeed])
 
   return {
-    mode: share.mode,
+    mode,
     state,
     setK,
     setN,

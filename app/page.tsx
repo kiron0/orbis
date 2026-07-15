@@ -7,6 +7,28 @@ import { useOrbis } from "@/hooks/use-orbis"
 import { ControlPanel } from "@/components/control-panel"
 import OrbisCanvas from "@/components/orbis-canvas"
 import type { OrbisCanvasHandle } from "@/components/orbis-canvas"
+import { Skeleton } from "@/components/ui/skeleton"
+
+function OrbisSkeleton() {
+  return (
+    <div
+      className="relative flex h-svh w-full items-center justify-center overflow-hidden bg-[#09090b]"
+      role="status"
+      aria-label="Loading pattern"
+    >
+      <Skeleton className="aspect-square w-[min(70vw,70vh)] rounded-full bg-white/[0.06]" />
+      <div className="absolute top-4 right-4 flex gap-px overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] p-px">
+        <Skeleton className="h-7 w-7 bg-white/[0.08]" />
+        <Skeleton className="h-7 w-7 bg-white/[0.08]" />
+      </div>
+      <div className="absolute bottom-4 left-4 space-y-2">
+        <Skeleton className="h-3 w-28 bg-white/[0.07]" />
+        <Skeleton className="h-3 w-36 bg-white/[0.05]" />
+      </div>
+      <span className="sr-only">Loading pattern</span>
+    </div>
+  )
+}
 
 function InvalidShare() {
   return (
@@ -39,6 +61,7 @@ function OrbisApp() {
   const isPreview = orbis.mode === "preview"
 
   if (orbis.mode === "invalid") return <InvalidShare />
+  if (orbis.mode === "loading") return <OrbisSkeleton />
 
   return (
     <div className="relative h-svh w-full overflow-hidden bg-[#09090b]">
@@ -65,13 +88,7 @@ function OrbisApp() {
 
 export default function Page() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex h-svh items-center justify-center bg-[#09090b]">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-cyan-500 border-t-transparent" />
-        </div>
-      }
-    >
+    <Suspense fallback={<OrbisSkeleton />}>
       <OrbisApp />
     </Suspense>
   )

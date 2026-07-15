@@ -356,7 +356,10 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
     useEffect(() => {
       return () => {
-        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current)
+          rafRef.current = null
+        }
       }
     }, [])
 
