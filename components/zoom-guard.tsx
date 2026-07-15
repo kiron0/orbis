@@ -10,6 +10,8 @@ export function ZoomGuard() {
 
     const preventGestureZoom = (event: Event) => event.preventDefault()
 
+    const preventContextMenu = (event: MouseEvent) => event.preventDefault()
+
     document.addEventListener("wheel", preventTrackpadZoom, { passive: false })
     document.addEventListener("gesturestart", preventGestureZoom, {
       passive: false,
@@ -17,11 +19,13 @@ export function ZoomGuard() {
     document.addEventListener("gesturechange", preventGestureZoom, {
       passive: false,
     })
+    document.addEventListener("contextmenu", preventContextMenu)
 
     return () => {
       document.removeEventListener("wheel", preventTrackpadZoom)
       document.removeEventListener("gesturestart", preventGestureZoom)
       document.removeEventListener("gesturechange", preventGestureZoom)
+      document.removeEventListener("contextmenu", preventContextMenu)
     }
   }, [])
 
