@@ -55,4 +55,53 @@ describe("share token", () => {
       /32 characters/
     )
   })
+
+  test("rejects token with missing secret", async () => {
+    delete process.env.NEXT_PUBLIC_ORBIS_SHARE_SECRET
+    await expect(createShareToken(state, "My design")).rejects.toThrow(
+      /at least 32 characters/
+    )
+    const token = "somebase64payload.somesignature"
+    expect(await verifyShareToken(token)).toBeNull()
+  })
+
+  test("rejects invalid title lengths at creation", async () => {
+    await expect(createShareToken(state, "")).rejects.toThrow()
+    await expect(createShareToken(state, "a".repeat(81))).rejects.toThrow()
+  })
+
+  test("rejects token with signed but invalid payload state", async () => {
+    const badPayload = {
+      title: "Bad Design",
+      state: { ...state, k: 999 },
+    }
+    const base64urlEncode = (data: Uint8Array): string => {
+      let binary = ""
+      for (const byte of data) binary += String.fromCharCode(byte)
+      return btoa(binary)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/, "")
+    }
+    const textBytes = new TextEncoder().encode(JSON.stringify(badPayload))
+    const encodedPayload = base64urlEncode(textBytes)
+    const keyData = new TextEncoder().encode(secret)
+    const key = await crypto.subtle.importKey(
+      "raw",
+      keyData.buffer as ArrayBuffer,
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    )
+    const encodedPayloadBytes = new TextEncoder().encode(encodedPayload)
+    const signatureBytes = await crypto.subtle.sign(
+      "HMAC",
+      key,
+      encodedPayloadBytes.buffer as ArrayBuffer
+    )
+    const signatureStr = base64urlEncode(new Uint8Array(signatureBytes))
+    const token = `${encodedPayload}.${signatureStr}`
+
+    expect(await verifyShareToken(token)).toBeNull()
+  })
 })
