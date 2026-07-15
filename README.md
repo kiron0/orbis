@@ -11,6 +11,10 @@ bun install
 bun dev
 ```
 
+Production sharing requires `ORBIS_SHARE_SECRET`,
+`UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN`. Requests fail closed
+when distributed rate-limit storage is unavailable. See `.env.example`.
+
 Quality checks:
 
 ```bash

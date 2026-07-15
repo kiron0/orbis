@@ -21,25 +21,19 @@ export type SharedState = z.infer<typeof sharedStateSchema>
 
 export const shareTitleSchema = z.string().trim().min(1).max(80)
 
-export const shareRequestSchema = z
-  .object({
-    title: shareTitleSchema,
-    state: sharedStateSchema,
-  })
-  .strict()
+export const MAX_SHARE_TOKEN_LENGTH = 4_096
 
 const tokenParamsSchema = z
   .object({
     share: z
       .string()
-      .regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/),
+      .min(1)
+      .max(MAX_SHARE_TOKEN_LENGTH),
   })
   .strict()
 
 export type ShareLocation =
-  | { mode: "edit" }
-  | { mode: "loading"; token: string }
-  | { mode: "invalid" }
+  { mode: "edit" } | { mode: "loading"; token: string } | { mode: "invalid" }
 
 export function parseShareLocation(params: URLSearchParams): ShareLocation {
   if (params.size === 0) return { mode: "edit" }

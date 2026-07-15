@@ -171,7 +171,10 @@ export function ControlPanel({
           <div className="flex flex-col gap-5 p-5">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+                <Label
+                  htmlFor="multiplier"
+                  className="text-xs font-medium text-neutral-700 dark:text-white/70"
+                >
                   Multiplier (k)
                 </Label>
                 <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs text-cyan-500 dark:bg-white/[0.06] dark:text-cyan-400">
@@ -179,6 +182,8 @@ export function ControlPanel({
                 </span>
               </div>
               <Slider
+                id="multiplier"
+                aria-label="Multiplier"
                 value={[state.k]}
                 onValueChange={(val: number | readonly number[]) => {
                   const v = Array.isArray(val) ? val[0] : val
@@ -192,7 +197,10 @@ export function ControlPanel({
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+                <Label
+                  htmlFor="point-count"
+                  className="text-xs font-medium text-neutral-700 dark:text-white/70"
+                >
                   Points (n)
                 </Label>
                 <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-xs text-violet-500 dark:bg-white/[0.06] dark:text-violet-400">
@@ -200,6 +208,8 @@ export function ControlPanel({
                 </span>
               </div>
               <Slider
+                id="point-count"
+                aria-label="Point count"
                 value={[state.n]}
                 onValueChange={(val: number | readonly number[]) => {
                   const v = Array.isArray(val) ? val[0] : val
@@ -237,9 +247,9 @@ export function ControlPanel({
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             <div className="space-y-3">
-              <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+              <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Animation
-              </Label>
+              </h2>
               <div className="flex gap-2">
                 <button
                   onClick={toggleAnimation}
@@ -273,6 +283,7 @@ export function ControlPanel({
                     </span>
                   </div>
                   <Slider
+                    aria-label="Animation speed"
                     value={[state.animationSpeed]}
                     onValueChange={(val: number | readonly number[]) => {
                       const v = Array.isArray(val) ? val[0] : val
@@ -289,9 +300,9 @@ export function ControlPanel({
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             <div className="space-y-3">
-              <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+              <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Color Palette
-              </Label>
+              </h2>
               <div className="grid grid-cols-4 gap-2">
                 {COLOR_PALETTES.map((palette) => (
                   <button
@@ -350,9 +361,9 @@ export function ControlPanel({
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             <div className="space-y-3">
-              <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+              <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Visual Settings
-              </Label>
+              </h2>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -364,6 +375,7 @@ export function ControlPanel({
                   </span>
                 </div>
                 <Slider
+                  aria-label="Opacity"
                   value={[state.opacity]}
                   onValueChange={(val: number | readonly number[]) => {
                     const v = Array.isArray(val) ? val[0] : val
@@ -385,6 +397,7 @@ export function ControlPanel({
                   </span>
                 </div>
                 <Slider
+                  aria-label="Line width"
                   value={[state.lineWidth]}
                   onValueChange={(val: number | readonly number[]) => {
                     const v = Array.isArray(val) ? val[0] : val
@@ -397,10 +410,15 @@ export function ControlPanel({
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                <Label
+                  htmlFor="glow-enabled"
+                  className="text-[11px] text-neutral-500 dark:text-white/50"
+                >
                   Glow Effect
-                </span>
+                </Label>
                 <Switch
+                  id="glow-enabled"
+                  aria-label="Glow effect"
                   size="sm"
                   checked={state.glowEnabled}
                   onCheckedChange={setGlowEnabled}
@@ -418,6 +436,7 @@ export function ControlPanel({
                     </span>
                   </div>
                   <Slider
+                    aria-label="Glow intensity"
                     value={[state.glowIntensity]}
                     onValueChange={(val: number | readonly number[]) => {
                       const v = Array.isArray(val) ? val[0] : val
@@ -431,10 +450,15 @@ export function ControlPanel({
               )}
 
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                <Label
+                  htmlFor="show-points"
+                  className="text-[11px] text-neutral-500 dark:text-white/50"
+                >
                   Show Points
-                </span>
+                </Label>
                 <Switch
+                  id="show-points"
+                  aria-label="Show points"
                   size="sm"
                   checked={state.showPoints}
                   onCheckedChange={setShowPoints}
@@ -442,10 +466,15 @@ export function ControlPanel({
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                <Label
+                  htmlFor="show-circle"
+                  className="text-[11px] text-neutral-500 dark:text-white/50"
+                >
                   Show Circle
-                </span>
+                </Label>
                 <Switch
+                  id="show-circle"
+                  aria-label="Show circle"
                   size="sm"
                   checked={state.showCircle}
                   onCheckedChange={setShowCircle}
@@ -456,9 +485,9 @@ export function ControlPanel({
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
             <div className="space-y-3">
-              <Label className="text-xs font-medium text-neutral-700 dark:text-white/70">
+              <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Presets
-              </Label>
+              </h2>
               <div className="grid grid-cols-3 gap-2">
                 {presets.map((preset) => (
                   <PresetButton
@@ -496,9 +525,7 @@ export function ControlPanel({
 
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <button
-                className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] py-2.5 text-xs text-white/80 transition-all hover:bg-white/10 hover:text-white"
-              >
+              <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] py-2.5 text-xs text-white/80 transition-all hover:bg-white/10 hover:text-white">
                 <Share2 className="h-3.5 w-3.5" />
                 Share
               </button>
@@ -510,14 +537,17 @@ export function ControlPanel({
                   Current settings will be encoded into a link and copied to
                   your clipboard.
                 </AlertDialogDescription>
+                <Label htmlFor="share-title" className="mt-3">
+                  Design title
+                </Label>
                 <input
+                  id="share-title"
                   value={shareTitle}
                   onChange={(event) => setShareTitle(event.target.value)}
                   placeholder="Design title"
                   maxLength={80}
                   autoFocus
-                  className="mt-3 h-9 w-full rounded-md border border-white/15 bg-white/[0.05] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/30"
-                  aria-label="Design title"
+                  className="h-9 w-full rounded-md border border-white/15 bg-white/[0.05] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/30"
                 />
               </AlertDialogHeader>
               <AlertDialogFooter>

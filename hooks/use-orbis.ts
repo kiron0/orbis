@@ -5,9 +5,12 @@ import { useSearchParams } from "next/navigation"
 import { PRESETS, type PatternPreset } from "@/lib/presets"
 import {
   parseShareLocation,
-  sharedStateSchema,
   toSharedState,
 } from "@/lib/share"
+import {
+  createShareToken,
+  verifyShareToken,
+} from "@/lib/share-token"
 
 export interface OrbisState {
   k: number
@@ -116,19 +119,8 @@ export function useOrbis() {
   }, [])
 
   const shareUrl = useCallback(async (title: string) => {
-    const response = await fetch("/api/share", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ title, state: toSharedState(state) }),
-    })
-    const result = (await response.json()) as {
-      token?: string
-      error?: string
-    }
-    if (!response.ok || !result.token) {
-      throw new Error(result.error ?? "Could not create share link")
-    }
-    const url = `${window.location.origin}${window.location.pathname}?share=${result.token}`
+    const token = await createShareToken(toSharedState(state), title)
+    const url = `${window.location.origin}${window.location.pathname}?share=${token}`
     await navigator.clipboard.writeText(url)
     return url
   }, [state])
@@ -136,24 +128,25 @@ export function useOrbis() {
   useEffect(() => {
     if (!shareToken) return
 
-    const controller = new AbortController()
-    fetch(`/api/share?token=${encodeURIComponent(shareToken)}`, {
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Invalid share token")
-        const result = (await response.json()) as { state: unknown }
-        const parsed = sharedStateSchema.safeParse(result.state)
-        if (!parsed.success) throw new Error("Invalid shared pattern")
-        setState((current) => ({ ...current, ...parsed.data }))
+    let cancelled = false
+
+    verifyShareToken(shareToken)
+      .then((result) => {
+        if (cancelled) return
+        if (!result) {
+          setMode("invalid")
+          return
+        }
+        setState((current) => ({ ...current, ...result.state }))
         setMode("preview")
       })
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return
-        setMode("invalid")
+      .catch(() => {
+        if (!cancelled) setMode("invalid")
       })
 
-    return () => controller.abort()
+    return () => {
+      cancelled = true
+    }
   }, [shareToken])
 
   useEffect(() => {
