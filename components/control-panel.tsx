@@ -141,7 +141,6 @@ export function ControlPanel({
           </button>
         </SheetClose>
 
-        {/* Header */}
         <div className="flex items-center border-b border-white/15 px-5 py-4">
           <div className="flex items-center gap-3">
             <Image
@@ -163,10 +162,8 @@ export function ControlPanel({
           </div>
         </div>
 
-        {/* Scrollable content */}
         <div className="flex-1 scrollbar-thin overflow-x-hidden overflow-y-auto">
           <div className="flex flex-col gap-5 p-5">
-            {/* Multiplier (k) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
@@ -188,7 +185,6 @@ export function ControlPanel({
               />
             </div>
 
-            {/* Points (n) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
@@ -210,7 +206,6 @@ export function ControlPanel({
               />
             </div>
 
-            {/* Reset */}
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <button className="flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/50 dark:hover:bg-white/[0.06] dark:hover:text-white/80">
@@ -236,7 +231,6 @@ export function ControlPanel({
 
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
-            {/* Animation */}
             <div className="space-y-3">
               <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Animation
@@ -289,7 +283,6 @@ export function ControlPanel({
 
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
-            {/* Colors */}
             <div className="space-y-3">
               <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Color Palette
@@ -343,13 +336,11 @@ export function ControlPanel({
 
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
-            {/* Visual Settings */}
             <div className="space-y-3">
               <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Visual Settings
               </label>
 
-              {/* Opacity */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] text-neutral-500 dark:text-white/50">
@@ -371,7 +362,6 @@ export function ControlPanel({
                 />
               </div>
 
-              {/* Line Width */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] text-neutral-500 dark:text-white/50">
@@ -393,7 +383,6 @@ export function ControlPanel({
                 />
               </div>
 
-              {/* Glow */}
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-neutral-500 dark:text-white/50">
                   Glow Effect
@@ -428,7 +417,6 @@ export function ControlPanel({
                 </div>
               )}
 
-              {/* Show Points */}
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-neutral-500 dark:text-white/50">
                   Show Points
@@ -440,7 +428,6 @@ export function ControlPanel({
                 />
               </div>
 
-              {/* Show Circle */}
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-neutral-500 dark:text-white/50">
                   Show Circle
@@ -455,7 +442,6 @@ export function ControlPanel({
 
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
-            {/* Presets */}
             <div className="space-y-3">
               <label className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Presets
@@ -474,7 +460,6 @@ export function ControlPanel({
           </div>
         </div>
 
-        {/* Bottom actions */}
         <div className="flex gap-2 border-t border-black/10 p-4 dark:border-white/[0.06]">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

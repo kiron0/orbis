@@ -132,7 +132,6 @@
   }
 }
 
-/* Custom scrollbar */
 .scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: rgba(255 255 255 / 0.28) transparent;
@@ -167,7 +166,6 @@
   color: rgb(255 255 255 / 0.9) !important;
 }
 
-/* Color input styling */
 input[type="color"] {
   -webkit-appearance: none;
   appearance: none;

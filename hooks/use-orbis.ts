@@ -177,7 +177,6 @@ export function useOrbis() {
     return url
   }, [state])
 
-  // Animation loop
   useEffect(() => {
     if (!state.isAnimating) {
       if (animationRef.current) {

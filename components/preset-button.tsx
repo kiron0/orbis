@@ -67,7 +67,6 @@ export const PresetButton = memo(function PresetButton({
 
   useEffect(() => {
     if (canvasRef.current) {
-      // Use fewer points for preview
       const previewN = Math.min(preset.n, 80)
       drawPatternPreview(canvasRef.current, preset.k, previewN)
     }

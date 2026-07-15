@@ -56,7 +56,6 @@ interface TargetPoints {
   ys: Float32Array
 }
 
-/** Parse hex color once, return [r, g, b] 0-255 */
 function parseHex(hex: string): [number, number, number] {
   const h = hex.replace("#", "")
   return [
@@ -113,18 +112,14 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     const containerRef = useRef<HTMLDivElement>(null)
     const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
 
-    // Store transform in a ref — no React re-render on pan/zoom, direct RAF draw
     const transformRef = useRef<Transform>({ x: 0, y: 0, scale: 1 })
-    // Mirror to state only for UI display (reset button)
     const [showReset, setShowReset] = useState(false)
 
-    // Store state in ref so draw() always gets latest without useCallback deps
     const stateRef = useRef(state)
     stateRef.current = state
     const sidebarOpenRef = useRef(sidebarOpen)
     sidebarOpenRef.current = sidebarOpen
 
-    // Canvas physical size (set on resize, not every draw)
     const sizeRef = useRef({ width: 0, height: 0, dpr: 1 })
     const pointsRef = useRef<CirclePoints>({
       n: 0,
@@ -146,16 +141,12 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       colors: [] as string[],
     })
 
-    // RAF handle
     const rafRef = useRef<number | null>(null)
-    // Track if a redraw is already scheduled
     const dirtyRef = useRef(true)
 
-    // ── Resize: only reconfigure canvas when container changes size ──────────
     const handleResize = useCallback((width: number, height: number) => {
       const canvas = canvasRef.current
       if (!canvas) return
-      // More than 2x costs a lot during live interaction with no useful gain.
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = width * dpr
       canvas.height = height * dpr
@@ -166,7 +157,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       dirtyRef.current = true
     }, [])
 
-    // ── Core draw — runs inside RAF, uses refs (no closure deps) ─────────────
     const drawFrame = useCallback(() => {
       const ctx = ctxRef.current
       const { width, height, dpr } = sizeRef.current
@@ -177,7 +167,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      // Background — plain fill (skip radial gradient: ~2ms saved per frame)
       ctx.fillStyle = "#09090b"
       ctx.fillRect(0, 0, width, height)
 
@@ -203,7 +192,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         showCircle,
       } = s
 
-      // Coordinates only change with n or viewport radius. Reuse during animation.
       const TWO_PI = Math.PI * 2
       if (pointsRef.current.n !== n || pointsRef.current.radius !== radius) {
         pointsRef.current = createCirclePoints(n, radius)
@@ -235,8 +223,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       ctx.lineWidth = lineWidth
 
-      // A shadow on every color band makes one frame run dozens of expensive
-      // blur passes. Draw two broad glow passes, then crisp color bands.
       if (glowEnabled) {
         const glowColors = [colorStart, colorEnd]
         const half = Math.ceil(n / 2)
@@ -264,8 +250,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       ctx.globalAlpha = opacity
 
-      // Batch lines by color band (NUM_BANDS paths instead of n paths)
-      // Reduces draw calls from n → NUM_BANDS
       const NUM_BANDS = Math.min(n, 64)
       const bandSize = n / NUM_BANDS
       const colorCache = colorsRef.current
@@ -328,7 +312,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       ctx.restore()
     }, [])
 
-    // ── RAF loop — only draws when dirty ─────────────────────────────────────
     const scheduleFrame = useCallback(() => {
       if (rafRef.current !== null) return
       rafRef.current = requestAnimationFrame(() => {
@@ -345,12 +328,10 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       scheduleFrame()
     }, [scheduleFrame])
 
-    // Redraw when state changes
     useEffect(() => {
       markDirty()
     }, [state, sidebarOpen, markDirty])
 
-    // Resize observer
     useEffect(() => {
       const container = containerRef.current
       if (!container) return
@@ -364,7 +345,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       })
       observer.observe(container)
 
-      // Initial size
       const rect = container.getBoundingClientRect()
       handleResize(rect.width, rect.height)
       markDirty()
@@ -372,7 +352,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       return () => observer.disconnect()
     }, [handleResize, markDirty])
 
-    // Cleanup RAF on unmount
     useEffect(() => {
       return () => {
         if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
@@ -450,7 +429,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       },
     }))
 
-    // ── Input handlers — mutate ref directly, no setState ────────────────────
     const isPanning = useRef(false)
     const panStart = useRef({ x: 0, y: 0 })
 
