@@ -58,12 +58,17 @@ function InvalidShare() {
 
 function OrbisApp() {
   const canvasRef = useRef<OrbisCanvasHandle>(null)
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const orbis = useOrbis()
   const isPreview = orbis.mode === "preview"
 
   useEffect(() => {
-    setSidebarOpen(!window.matchMedia("(max-width: 639px)").matches)
+    const isMobile = window.matchMedia("(max-width: 639px)").matches
+    if (isMobile) {
+      requestAnimationFrame(() => {
+        setSidebarOpen(false)
+      })
+    }
   }, [])
 
   if (orbis.mode === "invalid") return <InvalidShare />
