@@ -17,8 +17,8 @@ import { toast } from "sonner"
 
 import { formatMultiplier } from "@/lib/format"
 import type { PatternPreset } from "@/lib/presets"
-import type { OrbisState } from "@/hooks/use-orbis"
 import { cn } from "@/lib/utils"
+import type { OrbisState } from "@/hooks/use-orbis"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -82,6 +82,27 @@ const COLOR_PALETTES = [
   { start: "#ffffff", end: "#ffffff", name: "White" },
 ]
 
+const SIDEBAR_TAB_PATH =
+  "M .5,0 C .5,14 3,20 20,20 C 29,20 35.5,27 35.5,36 L 35.5,68 C 35.5,77 29,84 20,84 C 3,84 .5,90 .5,104"
+
+function SidebarTabShape() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="fill-background pointer-events-none absolute inset-0 h-full w-full stroke-white/25"
+      viewBox="0 0 36 104"
+    >
+      <path d={`${SIDEBAR_TAB_PATH} Z`} stroke="none" />
+      <path
+        d={SIDEBAR_TAB_PATH}
+        fill="none"
+        strokeWidth="1"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  )
+}
+
 export function ControlPanel({
   open,
   onOpenChange,
@@ -126,19 +147,12 @@ export function ControlPanel({
           id="panel-toggle"
           aria-label="Open controls"
           className={cn(
-            "group fixed top-1/2 left-0 z-[60] -translate-y-1/2 rounded-r-3xl border border-l-0 border-white/25 bg-background px-1.5 py-5 text-white shadow-lg shadow-black/50 transition-all hover:bg-zinc-800/90 outline-none focus:outline-none",
+            "fixed top-1/2 left-0 z-[60] flex h-[104px] w-9 -translate-y-1/2 items-center justify-center bg-transparent text-white outline-none focus:outline-none",
             open ? "pointer-events-none opacity-0" : "opacity-100"
           )}
         >
-          <svg className="absolute left-0 bottom-full w-6 h-6 fill-background group-hover:fill-zinc-800/90 transition-colors duration-150 pointer-events-none" viewBox="0 0 24 24">
-            <path d="M 0,0 Q 0,24 24,24 L 0,24 Z" />
-            <path d="M 0,0 Q 0,24 24,24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
-          </svg>
-          <ChevronRight className="h-4 w-4" />
-          <svg className="absolute left-0 top-full w-6 h-6 fill-background group-hover:fill-zinc-800/90 transition-colors duration-150 pointer-events-none" viewBox="0 0 24 24">
-            <path d="M 0,24 Q 0,0 24,0 L 0,0 Z" />
-            <path d="M 0,24 Q 0,0 24,0" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
-          </svg>
+          <SidebarTabShape />
+          <ChevronRight className="relative z-10 h-4 w-4" />
         </button>
       </SheetTrigger>
 
@@ -147,22 +161,15 @@ export function ControlPanel({
         showCloseButton={false}
         showOverlay={false}
         onInteractOutside={(event) => event.preventDefault()}
-        className="orbis-sidebar bg-background !w-[90vw] sm:w-[340px] border-white/25 p-0 shadow-2xl shadow-black/70"
+        className="orbis-sidebar bg-background !w-[90vw] border-white/25 p-0 shadow-2xl shadow-black/70 sm:w-[340px]"
       >
         <SheetClose asChild>
           <button
             aria-label="Close controls"
-            className="group absolute top-1/2 left-full z-[60] -ml-px -translate-y-1/2 rounded-r-3xl border border-l-0 border-white/25 bg-background px-1.5 py-5 text-white shadow-lg shadow-black/50 transition-colors hover:bg-zinc-800/90 outline-none focus:outline-none"
+            className="absolute top-1/2 left-full z-[60] -ml-px flex h-[104px] w-9 -translate-y-1/2 items-center justify-center bg-transparent text-white outline-none focus:outline-none"
           >
-            <svg className="absolute left-0 bottom-full w-6 h-6 fill-background group-hover:fill-zinc-800/90 transition-colors duration-150 pointer-events-none" viewBox="0 0 24 24">
-              <path d="M 0,0 Q 0,24 24,24 L 0,24 Z" />
-              <path d="M 0,0 Q 0,24 24,24" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
-            </svg>
-            <ChevronRight className="h-4 w-4 rotate-180" />
-            <svg className="absolute left-0 top-full w-6 h-6 fill-background group-hover:fill-zinc-800/90 transition-colors duration-150 pointer-events-none" viewBox="0 0 24 24">
-              <path d="M 0,24 Q 0,0 24,0 L 0,0 Z" />
-              <path d="M 0,24 Q 0,0 24,0" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
-            </svg>
+            <SidebarTabShape />
+            <ChevronRight className="relative z-10 h-4 w-4 rotate-180" />
           </button>
         </SheetClose>
 
