@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 
 import "./globals.css"
 import { cn } from "@/lib/utils"
+import { siteDescription, siteName, siteUrl } from "@/lib/site"
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -15,22 +16,60 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Orbis — Mathematical String Art",
-  description:
-    "Transform simple arithmetic into beautiful geometric art. Explore mesmerizing string art patterns through modular multiplication on a circle.",
+  metadataBase: siteUrl,
+  title: {
+    default: "Orbis — Mathematical String Art Generator",
+    template: `%s | ${siteName}`,
+  },
+  description: siteDescription,
+  applicationName: siteName,
+  keywords: [
+    "mathematical string art",
+    "modular multiplication",
+    "times table visualization",
+    "generative art",
+    "geometric art",
+    "math art generator",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  manifest: "/manifest.webmanifest",
+  category: "education",
+  creator: siteName,
+  publisher: siteName,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
-    title: "Orbis — Mathematical String Art",
-    description:
-      "Interactive modular multiplication visualization. Place n points on a circle, connect i to (i × k) mod n.",
+    title: "Orbis — Mathematical String Art Generator",
+    description: siteDescription,
+    url: "/",
+    siteName,
+    locale: "en_US",
     type: "website",
     images: [
       {
         url: "/og-image.png",
-        width: 1200,
-        height: 630,
+        width: 1024,
+        height: 1024,
         alt: "Orbis Mathematical Art",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Orbis — Mathematical String Art Generator",
+    description: siteDescription,
+    images: ["/og-image.png"],
   },
 }
 
