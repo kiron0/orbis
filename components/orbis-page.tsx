@@ -4,6 +4,7 @@ import { Suspense, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
+import { siteName } from "@/lib/site"
 import { useOrbis } from "@/hooks/use-orbis"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ControlPanel } from "@/components/control-panel"
@@ -48,7 +49,7 @@ function InvalidShare() {
           href="/"
           className="mt-6 inline-flex rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/15"
         >
-          Open Orbis
+          Open {siteName}
         </Link>
       </div>
     </main>

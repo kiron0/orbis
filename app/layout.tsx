@@ -8,6 +8,7 @@ import {
   authorUrl,
   siteDescription,
   siteName,
+  siteTitle,
   siteUrl,
 } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -27,7 +28,7 @@ const fontMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: {
-    default: "Orbis — Mathematical String Art Generator",
+    default: siteTitle,
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
@@ -79,7 +80,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Orbis — Mathematical String Art Generator",
+    title: siteTitle,
     description: siteDescription,
     url: "/",
     siteName,
@@ -90,13 +91,13 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Orbis Mathematical Art",
+        alt: `${siteName} Mathematical Art`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Orbis — Mathematical String Art Generator",
+    title: siteTitle,
     description: siteDescription,
     images: ["/og-image.jpg"],
   },

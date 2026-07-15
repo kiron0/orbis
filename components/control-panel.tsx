@@ -17,6 +17,7 @@ import { toast } from "sonner"
 
 import { formatMultiplier } from "@/lib/format"
 import type { PatternPreset } from "@/lib/presets"
+import { siteName } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import type { OrbisState } from "@/hooks/use-orbis"
 import {
@@ -89,7 +90,6 @@ const COLOR_PALETTES = [
   { start: "#94a3b8", end: "#e2e8f0", name: "Platinum" },
   { start: "#ffffff", end: "#ffffff", name: "White Light" },
 ]
-
 
 const SIDEBAR_TAB_PATH =
   "M .5,0 C .5,10.6 2.5,15.6 15.8,15.6 C 22.9,15.6 28,21.1 28,28.1 L 28,53 C 28,60 22.9,65.5 15.8,65.5 C 2.5,65.5 .5,70.4 .5,81"
@@ -188,7 +188,7 @@ export function ControlPanel({
           <div className="flex items-center gap-3">
             <Image
               src="/logo.svg"
-              alt="Orbis Logo"
+              alt={`${siteName} Logo`}
               width={32}
               height={32}
               priority
@@ -196,7 +196,7 @@ export function ControlPanel({
             />
             <div>
               <SheetTitle className="text-sm font-semibold tracking-tight text-white">
-                Orbis
+                {siteName}
               </SheetTitle>
               <p className="text-[11px] text-white/65">
                 Modular multiplication art
@@ -232,7 +232,6 @@ export function ControlPanel({
                 step={0.01}
               />
             </div>
-
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <Label
@@ -258,7 +257,6 @@ export function ControlPanel({
                 step={1}
               />
             </div>
-
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <button className="flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/50 dark:hover:bg-white/[0.06] dark:hover:text-white/80">
@@ -281,9 +279,7 @@ export function ControlPanel({
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
-
             <div className="space-y-3">
               <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Animation
@@ -335,8 +331,8 @@ export function ControlPanel({
                 </div>
               )}
             </div>
-
-            <Separator className="bg-black/10 dark:bg-white/[0.06]" />             <div className="space-y-3">
+            <Separator className="bg-black/10 dark:bg-white/[0.06]" />{" "}
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-palette"
@@ -412,9 +408,7 @@ export function ControlPanel({
                 </>
               )}
             </div>
-
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
-
             <div className="space-y-3">
               <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
                 Visual Settings
@@ -539,9 +533,7 @@ export function ControlPanel({
                 />
               </div>
             </div>
-
             <Separator className="bg-black/10 dark:bg-white/[0.06]" />
-
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <Label

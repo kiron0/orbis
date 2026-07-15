@@ -1,5 +1,7 @@
 import Link from "next/link"
 
+import { siteName } from "@/lib/site"
+
 export default function NotFound() {
   return (
     <main className="flex h-svh items-center justify-center bg-[#09090b] px-6 text-center text-white">
@@ -7,9 +9,7 @@ export default function NotFound() {
         <p className="font-mono text-xs tracking-[0.25em] text-rose-400 uppercase">
           404 Not Found
         </p>
-        <h1 className="mt-3 text-2xl font-semibold">
-          Page does not exist
-        </h1>
+        <h1 className="mt-3 text-2xl font-semibold">Page does not exist</h1>
         <p className="mt-2 text-sm text-white/55">
           The link you followed might be broken, or the page has been removed.
         </p>
@@ -17,7 +17,7 @@ export default function NotFound() {
           href="/"
           className="mt-6 inline-flex rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/15"
         >
-          Open Orbis
+          Open {siteName}
         </Link>
       </div>
     </main>
