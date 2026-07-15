@@ -340,7 +340,7 @@ export function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-palette"
-                  className="cursor-pointer text-xs font-medium text-neutral-700 dark:text-white/70"
+                  className="flex-1 cursor-pointer text-xs font-medium text-neutral-700 dark:text-white/70"
                 >
                   Color Palette
                 </Label>
@@ -467,7 +467,7 @@ export function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="glow-enabled"
-                  className="cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
+                  className="flex-1 cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
                 >
                   Glow Effect
                 </Label>
@@ -508,7 +508,7 @@ export function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-points"
-                  className="cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
+                  className="flex-1 cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
                 >
                   Show Points
                 </Label>
@@ -525,7 +525,7 @@ export function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-circle"
-                  className="cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
+                  className="flex-1 cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
                 >
                   Show Circle
                 </Label>
@@ -546,7 +546,7 @@ export function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-presets"
-                  className="cursor-pointer text-xs font-medium text-neutral-700 dark:text-white/70"
+                  className="flex-1 cursor-pointer text-xs font-medium text-neutral-700 dark:text-white/70"
                 >
                   Presets
                 </Label>
