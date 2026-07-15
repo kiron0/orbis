@@ -48,6 +48,14 @@ interface CirclePoints {
   ys: Float32Array
 }
 
+interface TargetPoints {
+  n: number
+  k: number
+  radius: number
+  xs: Float32Array
+  ys: Float32Array
+}
+
 /** Parse hex color once, return [r, g, b] 0-255 */
 function parseHex(hex: string): [number, number, number] {
   const h = hex.replace("#", "")
@@ -78,6 +86,27 @@ function createCirclePoints(n: number, radius: number): CirclePoints {
   return { n, radius, xs, ys }
 }
 
+function createTargetPoints(
+  n: number,
+  k: number,
+  points: CirclePoints,
+  previous?: TargetPoints
+): TargetPoints {
+  const xs = previous?.n === n ? previous.xs : new Float32Array(n)
+  const ys = previous?.n === n ? previous.ys : new Float32Array(n)
+
+  for (let i = 0; i < n; i++) {
+    const target = (i * k) % n
+    const index = Math.floor(target)
+    const next = index + 1 === n ? 0 : index + 1
+    const mix = target - index
+    xs[i] = points.xs[index] + (points.xs[next] - points.xs[index]) * mix
+    ys[i] = points.ys[index] + (points.ys[next] - points.ys[index]) * mix
+  }
+
+  return { n, k, radius: points.radius, xs, ys }
+}
+
 const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
   function OrbisCanvas({ state, sidebarOpen }, ref) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -99,6 +128,13 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     const sizeRef = useRef({ width: 0, height: 0, dpr: 1 })
     const pointsRef = useRef<CirclePoints>({
       n: 0,
+      radius: 0,
+      xs: new Float32Array(0),
+      ys: new Float32Array(0),
+    })
+    const targetsRef = useRef<TargetPoints>({
+      n: 0,
+      k: Number.NaN,
       radius: 0,
       xs: new Float32Array(0),
       ys: new Float32Array(0),
@@ -177,6 +213,20 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         pointsRef.current = createCirclePoints(n, radius)
       }
       const { xs, ys } = pointsRef.current
+      if (
+        targetsRef.current.n !== n ||
+        targetsRef.current.k !== k ||
+        targetsRef.current.radius !== radius
+      ) {
+        targetsRef.current = createTargetPoints(
+          n,
+          k,
+          pointsRef.current,
+          targetsRef.current
+        )
+      }
+      const targetXs = targetsRef.current.xs
+      const targetYs = targetsRef.current.ys
 
       if (showCircle) {
         ctx.beginPath()
@@ -205,9 +255,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
           ctx.beginPath()
           for (let i = start; i < end; i++) {
-            const target = ((i * k) % n) | 0
             ctx.moveTo(xs[i], ys[i])
-            ctx.lineTo(xs[target], ys[target])
+            ctx.lineTo(targetXs[i], targetYs[i])
           }
           ctx.strokeStyle = color
           ctx.shadowColor = color
@@ -258,10 +307,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
         ctx.beginPath()
         for (let i = iStart; i < iEnd; i++) {
-          const target = ((i * k) % n) | 0
-
           ctx.moveTo(xs[i], ys[i])
-          ctx.lineTo(xs[target], ys[target])
+          ctx.lineTo(targetXs[i], targetYs[i])
         }
         ctx.stroke()
       }
@@ -362,6 +409,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
             ? pointsRef.current
             : createCirclePoints(s.n, radius)
         const { xs, ys } = points
+        const targets = createTargetPoints(s.n, s.k, points)
         const [r1, g1, b1] = parseHex(s.colorStart)
         const [r2, g2, b2] = parseHex(s.colorEnd)
         const bands = Math.min(s.n, 64)
@@ -375,9 +423,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           const end = ((band + 1) * bandSize) | 0
 
           for (let i = start; i < end; i++) {
-            const target = ((i * s.k) % s.n) | 0
             lines.push(
-              `<line x1="${xs[i]}" y1="${ys[i]}" x2="${xs[target]}" y2="${ys[target]}" stroke="${color}" />`
+              `<line x1="${xs[i]}" y1="${ys[i]}" x2="${targets.xs[i]}" y2="${targets.ys[i]}" stroke="${color}" />`
             )
           }
         }
