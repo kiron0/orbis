@@ -145,12 +145,12 @@ export function ControlPanel({
         <div className="flex items-center border-b border-white/15 px-5 py-4">
           <div className="flex items-center gap-3">
             <Image
-              src="/logo.png"
+              src="/android-chrome-192x192.png"
               alt="Orbis Logo"
               width={32}
               height={32}
               priority
-              className="h-8 w-8 rounded-lg border border-border object-cover"
+              className="h-8 w-8"
             />
             <div>
               <SheetTitle className="text-sm font-semibold tracking-tight text-white">
