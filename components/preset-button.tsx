@@ -3,6 +3,7 @@
 import { memo, useEffect, useRef } from "react"
 
 import type { PatternPreset } from "@/lib/presets"
+import { cn } from "@/lib/utils"
 
 interface PresetButtonProps {
   preset: PatternPreset
@@ -76,11 +77,12 @@ export const PresetButton = memo(function PresetButton({
   return (
     <button
       onClick={() => onSelect(preset)}
-      className={`group relative flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-all duration-200 ${
+      className={cn(
+        "group relative flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-all duration-200",
         isActive
           ? "border-cyan-500/50 bg-cyan-500/10 shadow-[0_0_15px_rgba(6,182,212,0.15)]"
           : "border-white/5 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.05]"
-      }`}
+      )}
     >
       <canvas
         ref={canvasRef}

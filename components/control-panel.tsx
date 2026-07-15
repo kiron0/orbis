@@ -18,6 +18,7 @@ import { toast } from "sonner"
 import { formatMultiplier } from "@/lib/format"
 import type { PatternPreset } from "@/lib/presets"
 import type { OrbisState } from "@/hooks/use-orbis"
+import { cn } from "@/lib/utils"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -124,7 +125,10 @@ export function ControlPanel({
         <button
           id="panel-toggle"
           aria-label="Open controls"
-          className={`fixed top-1/2 left-0 z-[60] -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-opacity hover:bg-zinc-700 outline-none focus:outline-none ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
+          className={cn(
+            "fixed top-1/2 left-0 z-[60] -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-opacity hover:bg-zinc-700 outline-none focus:outline-none",
+            open ? "pointer-events-none opacity-0" : "opacity-100"
+          )}
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -253,11 +257,12 @@ export function ControlPanel({
               <div className="flex gap-2">
                 <button
                   onClick={toggleAnimation}
-                  className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2 text-xs transition-all ${
+                  className={cn(
+                    "flex flex-1 items-center justify-center gap-2 rounded-lg border py-2 text-xs transition-all",
                     state.isAnimating
                       ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-500 dark:text-cyan-400"
                       : "border-black/10 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white"
-                  }`}
+                  )}
                 >
                   {state.isAnimating ? (
                     <>
@@ -311,12 +316,13 @@ export function ControlPanel({
                       setColorStart(palette.start)
                       setColorEnd(palette.end)
                     }}
-                    className={`group relative h-8 rounded-lg border transition-all ${
+                    className={cn(
+                      "group relative h-8 rounded-lg border transition-all",
                       state.colorStart === palette.start &&
-                      state.colorEnd === palette.end
+                        state.colorEnd === palette.end
                         ? "scale-105 border-neutral-400 dark:border-white/30"
                         : "border-black/10 hover:border-neutral-400 dark:border-white/[0.06] dark:hover:border-white/20"
-                    }`}
+                    )}
                     style={{
                       background: `linear-gradient(135deg, ${palette.start}, ${palette.end})`,
                     }}
