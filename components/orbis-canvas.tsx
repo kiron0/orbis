@@ -29,7 +29,8 @@ const SIDEBAR_WIDTH = 340
 const K_MAX = 200
 
 function getDrawingArea(width: number, height: number, sidebarOpen: boolean) {
-  const left = sidebarOpen ? Math.min(SIDEBAR_WIDTH, width) : 0
+  const isMobile = width < 768
+  const left = sidebarOpen && !isMobile ? Math.min(SIDEBAR_WIDTH, width) : 0
   const availableWidth = width - left
 
   return {
