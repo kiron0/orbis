@@ -23,27 +23,24 @@ export const shareTitleSchema = z.string().trim().min(1).max(80)
 
 export const MAX_SHARE_TOKEN_LENGTH = 4_096
 
-const tokenParamsSchema = z
-  .object({
-    share: z.string().min(1).max(MAX_SHARE_TOKEN_LENGTH),
-  })
-  .strict()
+const shareTokenSchema = z.string().min(1).max(MAX_SHARE_TOKEN_LENGTH)
 
 export type ShareLocation =
   { mode: "edit" } | { mode: "loading"; token: string } | { mode: "invalid" }
 
 export function parseShareLocation(params: URLSearchParams): ShareLocation {
-  if (params.size === 0) return { mode: "edit" }
-
-  const values: Record<string, string> = {}
+  let share: string | undefined
   for (const [key, value] of params) {
-    if (Object.hasOwn(values, key)) return { mode: "invalid" }
-    values[key] = value
+    if (key !== "share") continue
+    if (share !== undefined) return { mode: "invalid" }
+    share = value
   }
 
-  const parsed = tokenParamsSchema.safeParse(values)
+  if (share === undefined) return { mode: "edit" }
+
+  const parsed = shareTokenSchema.safeParse(share)
   return parsed.success
-    ? { mode: "loading", token: parsed.data.share }
+    ? { mode: "loading", token: parsed.data }
     : { mode: "invalid" }
 }
 

@@ -10,10 +10,25 @@ describe("share validation", () => {
     })
   })
 
-  test("rejects unknown and duplicate URL params", () => {
-    expect(parseShareLocation(new URLSearchParams("other=1")).mode).toBe(
-      "invalid"
-    )
+  test("ignores every non-share param", () => {
+    expect(
+      parseShareLocation(new URLSearchParams("fbclid=facebook-id"))
+    ).toEqual({ mode: "edit" })
+    expect(
+      parseShareLocation(
+        new URLSearchParams(
+          "share=token.signature&utm_source=facebook&fbclid=id"
+        )
+      )
+    ).toEqual({ mode: "loading", token: "token.signature" })
+    expect(
+      parseShareLocation(
+        new URLSearchParams("share=token.signature&anything=ignored")
+      )
+    ).toEqual({ mode: "loading", token: "token.signature" })
+  })
+
+  test("rejects duplicate share params", () => {
     expect(
       parseShareLocation(new URLSearchParams("share=a&share=b")).mode
     ).toBe("invalid")
