@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
+import { toast } from "sonner"
 
 import { PRESETS, type PatternPreset } from "@/lib/presets"
 import {
@@ -122,8 +123,13 @@ export function useOrbis() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(toSharedState(state)),
     })
-    if (!response.ok) throw new Error("Could not create share link")
-    const result = (await response.json()) as { token: string }
+    const result = (await response.json()) as {
+      token?: string
+      error?: string
+    }
+    if (!response.ok || !result.token) {
+      throw new Error(result.error ?? "Could not create share link")
+    }
     const url = `${window.location.origin}${window.location.pathname}?share=${result.token}`
     await navigator.clipboard.writeText(url)
     return url

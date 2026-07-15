@@ -2,6 +2,7 @@
 
 import { Suspense, useRef, useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 
 import { useOrbis } from "@/hooks/use-orbis"
 import { ControlPanel } from "@/components/control-panel"
@@ -86,10 +87,16 @@ function OrbisApp() {
   )
 }
 
+function OrbisRoute() {
+  const searchParams = useSearchParams()
+
+  return <OrbisApp key={searchParams.toString()} />
+}
+
 export default function Page() {
   return (
     <Suspense fallback={<OrbisSkeleton />}>
-      <OrbisApp />
+      <OrbisRoute />
     </Suspense>
   )
 }

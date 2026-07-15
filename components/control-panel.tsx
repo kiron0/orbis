@@ -1,9 +1,8 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback } from "react"
 import Image from "next/image"
 import {
-  Check,
   ChevronDown,
   ChevronRight,
   Download,
@@ -14,6 +13,7 @@ import {
   RotateCcw,
   Share2,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { formatMultiplier } from "@/lib/format"
 import type { PatternPreset } from "@/lib/presets"
@@ -101,16 +101,13 @@ export function ControlPanel({
   presets,
   onExport,
 }: ControlPanelProps) {
-  const [shared, setShared] = useState(false)
-
-  const handleShare = useCallback(async () => {
-    try {
-      await shareUrl()
-      setShared(true)
-      setTimeout(() => setShared(false), 2000)
-    } catch {
-      setShared(false)
-    }
+  const handleShare = useCallback(() => {
+    toast.promise(shareUrl(), {
+      loading: "Creating share link…",
+      success: "Share link copied",
+      error: (error: unknown) =>
+        error instanceof Error ? error.message : "Could not share pattern",
+    })
   }, [shareUrl])
 
   const handleReset = useCallback(() => {
@@ -489,18 +486,10 @@ export function ControlPanel({
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <button
-                className={`flex flex-1 items-center justify-center gap-2 rounded-lg border py-2.5 text-xs transition-all ${
-                  shared
-                    ? "border-green-500/30 bg-green-500/10 text-green-400"
-                    : "border-white/15 bg-white/[0.05] text-white/80 hover:bg-white/10 hover:text-white"
-                }`}
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] py-2.5 text-xs text-white/80 transition-all hover:bg-white/10 hover:text-white"
               >
-                {shared ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  <Share2 className="h-3.5 w-3.5" />
-                )}
-                {shared ? "Copied!" : "Share"}
+                <Share2 className="h-3.5 w-3.5" />
+                Share
               </button>
             </AlertDialogTrigger>
             <AlertDialogContent>

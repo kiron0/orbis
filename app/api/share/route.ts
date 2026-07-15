@@ -1,11 +1,47 @@
 import { NextResponse } from "next/server"
 
 import { createShareToken, verifyShareToken } from "@/lib/share-jwt"
+import { checkShareRateLimit } from "@/lib/rate-limit"
 import { sharedStateSchema } from "@/lib/share"
 
+const MAX_BODY_BYTES = 2_048
+
+function clientIp(request: Request): string {
+  return (
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown"
+  )
+}
+
 export async function POST(request: Request) {
+  const limit = checkShareRateLimit(clientIp(request))
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many share requests" },
+      { status: 429, headers: { "retry-after": limit.retryAfter.toString() } }
+    )
+  }
+
   try {
-    const state = sharedStateSchema.safeParse(await request.json())
+    const declaredLength = Number(request.headers.get("content-length") ?? 0)
+    if (declaredLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "Request too large" }, { status: 413 })
+    }
+
+    const body = await request.text()
+    if (Buffer.byteLength(body, "utf8") > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "Request too large" }, { status: 413 })
+    }
+
+    let json: unknown
+    try {
+      json = JSON.parse(body)
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 })
+    }
+
+    const state = sharedStateSchema.safeParse(json)
     if (!state.success) {
       return NextResponse.json({ error: "Invalid pattern" }, { status: 400 })
     }
