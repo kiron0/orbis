@@ -252,8 +252,8 @@ export function ControlPanel({
                 >
                   {state.isAnimating ? (
                     <>
-                    <Pause className="h-3.5 w-3.5" />
-                    Pause
+                      <Pause className="h-3.5 w-3.5" />
+                      Pause
                     </>
                   ) : (
                     <>

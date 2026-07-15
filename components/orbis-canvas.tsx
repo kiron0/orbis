@@ -183,11 +183,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       ctx.save()
 
-      const drawingArea = getDrawingArea(
-        width,
-        height,
-        sidebarOpenRef.current
-      )
+      const drawingArea = getDrawingArea(width, height, sidebarOpenRef.current)
       const centerX = drawingArea.centerX + tf.x
       const centerY = drawingArea.centerY + tf.y
       ctx.translate(centerX, centerY)
