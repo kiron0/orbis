@@ -19,7 +19,9 @@ const payloadSchema = z
 function getSecret(): string {
   const secret = process.env.NEXT_PUBLIC_ORBIS_SHARE_SECRET?.trim()
   if (!secret || secret.length < 32) {
-    throw new Error("NEXT_PUBLIC_ORBIS_SHARE_SECRET must be at least 32 characters")
+    throw new Error(
+      "NEXT_PUBLIC_ORBIS_SHARE_SECRET must be at least 32 characters"
+    )
   }
   return secret
 }
@@ -58,7 +60,11 @@ async function hmacSign(data: string, secret: string): Promise<string> {
     ["sign"]
   )
   const dataBytes = textToBytes(data)
-  const signature = await crypto.subtle.sign("HMAC", key, dataBytes.buffer as ArrayBuffer)
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    dataBytes.buffer as ArrayBuffer
+  )
   return base64urlEncode(new Uint8Array(signature))
 }
 

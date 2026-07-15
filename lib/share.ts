@@ -25,10 +25,7 @@ export const MAX_SHARE_TOKEN_LENGTH = 4_096
 
 const tokenParamsSchema = z
   .object({
-    share: z
-      .string()
-      .min(1)
-      .max(MAX_SHARE_TOKEN_LENGTH),
+    share: z.string().min(1).max(MAX_SHARE_TOKEN_LENGTH),
   })
   .strict()
 

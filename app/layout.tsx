@@ -11,8 +11,8 @@ import {
   siteUrl,
 } from "@/lib/site"
 import { cn } from "@/lib/utils"
-import { ZoomGuard } from "@/components/zoom-guard"
 import { Toaster } from "@/components/ui/sonner"
+import { ZoomGuard } from "@/components/zoom-guard"
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],

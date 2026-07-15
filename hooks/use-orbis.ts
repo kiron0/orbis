@@ -2,15 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
+
 import { PRESETS, type PatternPreset } from "@/lib/presets"
-import {
-  parseShareLocation,
-  toSharedState,
-} from "@/lib/share"
-import {
-  createShareToken,
-  verifyShareToken,
-} from "@/lib/share-token"
+import { parseShareLocation, toSharedState } from "@/lib/share"
+import { createShareToken, verifyShareToken } from "@/lib/share-token"
 
 export interface OrbisState {
   k: number
@@ -118,12 +113,15 @@ export function useOrbis() {
     }))
   }, [])
 
-  const shareUrl = useCallback(async (title: string) => {
-    const token = await createShareToken(toSharedState(state), title)
-    const url = `${window.location.origin}${window.location.pathname}?share=${token}`
-    await navigator.clipboard.writeText(url)
-    return url
-  }, [state])
+  const shareUrl = useCallback(
+    async (title: string) => {
+      const token = await createShareToken(toSharedState(state), title)
+      const url = `${window.location.origin}${window.location.pathname}?share=${token}`
+      await navigator.clipboard.writeText(url)
+      return url
+    },
+    [state]
+  )
 
   useEffect(() => {
     if (!shareToken) return

@@ -5,10 +5,10 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
 import { useOrbis } from "@/hooks/use-orbis"
+import { Skeleton } from "@/components/ui/skeleton"
 import { ControlPanel } from "@/components/control-panel"
 import OrbisCanvas from "@/components/orbis-canvas"
 import type { OrbisCanvasHandle } from "@/components/orbis-canvas"
-import { Skeleton } from "@/components/ui/skeleton"
 
 function OrbisSkeleton() {
   return (
