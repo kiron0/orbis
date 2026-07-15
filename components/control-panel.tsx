@@ -124,7 +124,7 @@ export function ControlPanel({
         <button
           id="panel-toggle"
           aria-label="Open controls"
-          className={`fixed top-1/2 left-0 z-[60] -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-opacity hover:bg-zinc-700 ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
+          className={`fixed top-1/2 left-0 z-[60] -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-opacity hover:bg-zinc-700 outline-none focus:outline-none ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -140,7 +140,7 @@ export function ControlPanel({
         <SheetClose asChild>
           <button
             aria-label="Close controls"
-            className="absolute top-1/2 left-full z-[60] -ml-px -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-colors hover:bg-zinc-700"
+            className="absolute top-1/2 left-full z-[60] -ml-px -translate-y-1/2 rounded-r-lg border border-l-0 border-white/30 bg-zinc-800 p-2.5 text-white shadow-lg shadow-black/50 transition-colors hover:bg-zinc-700 outline-none focus:outline-none"
           >
             <ChevronRight className="h-4 w-4 rotate-180" />
           </button>
