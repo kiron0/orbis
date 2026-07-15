@@ -139,8 +139,8 @@ export function ControlPanel({
   onExport,
 }: ControlPanelProps) {
   const [shareTitle, setShareTitle] = useState("")
-  const [showPalette, setShowPalette] = useState(false)
-  const [showPresets, setShowPresets] = useState(false)
+  const [showPalette, setShowPalette] = useState(true)
+  const [showPresets, setShowPresets] = useState(true)
   const [mobileSection, setMobileSection] = useState<MobileSection>("create")
 
   const openMobileSection = (section: MobileSection) => {
@@ -621,7 +621,14 @@ export function ControlPanel({
               </div>
               {showPresets && (
                 <div className="grid grid-cols-3 gap-2">
-                  {presets.map((preset) => (
+                  {Array.from(
+                    new Map(
+                      presets.map((preset) => [
+                        `${preset.k}-${preset.n}`,
+                        preset,
+                      ])
+                    ).values()
+                  ).map((preset) => (
                     <PresetButton
                       key={preset.name}
                       preset={preset}

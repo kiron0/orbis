@@ -24,4 +24,23 @@ export const PRESETS: PatternPreset[] = [
   { name: "Clover", k: 4.5, n: 320, description: "Four-leaf structure" },
   { name: "Nova", k: 64, n: 512, description: "Exploding radial star" },
   { name: "Infinity", k: 2.01, n: 400, description: "Twisted cardioid loop" },
+  {
+    name: "Orchid",
+    k: 29,
+    n: 480,
+    description: "Flowering Orchid-like geometry",
+  },
+  {
+    name: "Hyperbola",
+    k: 99,
+    n: 300,
+    description: "Hyperbolic nested envelopes",
+  },
+  { name: "Pentagram", k: 21, n: 105, description: "Star polygon structure" },
+  {
+    name: "Pinwheel",
+    k: 1.5,
+    n: 600,
+    description: "Smooth sweeping pinwheel arms",
+  },
 ]
