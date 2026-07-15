@@ -70,6 +70,7 @@ function OrbisApp() {
         ref={canvasRef}
         state={orbis.state}
         sidebarOpen={!isPreview && sidebarOpen}
+        onKChange={orbis.onKChange}
       />
       {!isPreview && (
         <ControlPanel

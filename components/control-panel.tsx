@@ -135,7 +135,7 @@ export function ControlPanel({
         showCloseButton={false}
         showOverlay={false}
         onInteractOutside={(event) => event.preventDefault()}
-        className="orbis-sidebar bg-background w-[340px] border-white/25 p-0 shadow-2xl shadow-black/70 sm:max-w-[340px]"
+        className="orbis-sidebar bg-background w-[340px] max-w-[85vw] border-white/25 p-0 shadow-2xl shadow-black/70 sm:max-w-[340px]"
       >
         <SheetClose asChild>
           <button

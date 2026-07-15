@@ -22,9 +22,11 @@ export interface OrbisCanvasHandle {
 interface OrbisCanvasProps {
   state: OrbisState
   sidebarOpen: boolean
+  onKChange?: (k: number) => void
 }
 
 const SIDEBAR_WIDTH = 340
+const K_MAX = 200
 
 function getDrawingArea(width: number, height: number, sidebarOpen: boolean) {
   const left = sidebarOpen ? Math.min(SIDEBAR_WIDTH, width) : 0
@@ -109,7 +111,7 @@ function createTargetPoints(
 }
 
 const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
-  function OrbisCanvas({ state, sidebarOpen }, ref) {
+  function OrbisCanvas({ state, sidebarOpen, onKChange }, ref) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const containerRef = useRef<HTMLDivElement>(null)
     const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
@@ -121,6 +123,10 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     stateRef.current = state
     const sidebarOpenRef = useRef(sidebarOpen)
     sidebarOpenRef.current = sidebarOpen
+    const onKChangeRef = useRef(onKChange)
+    onKChangeRef.current = onKChange
+
+    const animKRef = useRef(state.k)
 
     const sizeRef = useRef({ width: 0, height: 0, dpr: 1 })
     const pointsRef = useRef<CirclePoints>({
@@ -166,6 +172,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       const s = stateRef.current
       const tf = transformRef.current
+      const k = s.isAnimating ? animKRef.current : s.k
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
@@ -182,7 +189,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       const radius = drawingArea.radius
       const {
-        k,
         n,
         colorStart,
         colorEnd,
@@ -331,8 +337,48 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     }, [scheduleFrame])
 
     useEffect(() => {
+      if (!state.isAnimating) {
+        animKRef.current = state.k
+      }
       markDirty()
     }, [state, sidebarOpen, markDirty])
+
+    useEffect(() => {
+      if (!state.isAnimating) return
+
+      animKRef.current = state.k
+      let lastTime = performance.now()
+      let lastSync = lastTime
+      let animId: number
+
+      function tick(now: number) {
+        const delta = now - lastTime
+        lastTime = now
+
+        const speed = stateRef.current.animationSpeed
+        animKRef.current =
+          (animKRef.current + speed * (Math.min(delta, 100) / 16.667)) % K_MAX
+
+        dirtyRef.current = true
+        animId = requestAnimationFrame(tick)
+
+        if (now - lastSync > 100) {
+          lastSync = now
+          onKChangeRef.current?.(animKRef.current)
+        }
+
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current)
+          rafRef.current = null
+        }
+        drawFrame()
+        dirtyRef.current = false
+      }
+
+      animId = requestAnimationFrame(tick)
+
+      return () => cancelAnimationFrame(animId)
+    }, [state.isAnimating, drawFrame])
 
     useEffect(() => {
       const container = containerRef.current
@@ -367,10 +413,15 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       exportPNG() {
         const canvas = canvasRef.current
         if (!canvas) return
-        const link = document.createElement("a")
-        link.download = `orbis-k${formatMultiplier(stateRef.current.k)}-n${stateRef.current.n}.png`
-        link.href = canvas.toDataURL("image/png")
-        link.click()
+        canvas.toBlob((blob) => {
+          if (!blob) return
+          const url = URL.createObjectURL(blob)
+          const link = document.createElement("a")
+          link.download = `orbis-k${formatMultiplier(stateRef.current.k)}-n${stateRef.current.n}.png`
+          link.href = url
+          link.click()
+          setTimeout(() => URL.revokeObjectURL(url), 10_000)
+        }, "image/png")
       },
       exportSVG() {
         const { width, height } = sizeRef.current
@@ -430,7 +481,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         link.download = `orbis-k${formatMultiplier(s.k)}-n${s.n}.svg`
         link.href = url
         link.click()
-        URL.revokeObjectURL(url)
+        setTimeout(() => URL.revokeObjectURL(url), 10_000)
       },
     }))
 

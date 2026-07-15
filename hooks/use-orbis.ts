@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-
 import { PRESETS, type PatternPreset } from "@/lib/presets"
 import { parseShareLocation, toSharedState } from "@/lib/share"
 import { createShareToken, verifyShareToken } from "@/lib/share-token"
@@ -37,17 +36,8 @@ const DEFAULT_STATE: OrbisState = {
   showCircle: false,
 }
 
-const LIMITS = {
-  k: [0, 200],
-  n: [2, 1000],
-  opacity: [0.05, 1],
-  lineWidth: [0.2, 5],
-  glowIntensity: [1, 30],
-} as const
-
 export function useOrbis() {
   const searchParams = useSearchParams()
-  const animationRef = useRef<number | null>(null)
   const share = parseShareLocation(searchParams)
   const shareToken = share.mode === "loading" ? share.token : null
   const [mode, setMode] = useState<"edit" | "loading" | "preview" | "invalid">(
@@ -123,6 +113,10 @@ export function useOrbis() {
     [state]
   )
 
+  const onKChange = useCallback((k: number) => {
+    setState((prev) => (prev.isAnimating ? { ...prev, k } : prev))
+  }, [])
+
   useEffect(() => {
     if (!shareToken) return
 
@@ -147,40 +141,6 @@ export function useOrbis() {
     }
   }, [shareToken])
 
-  useEffect(() => {
-    if (!state.isAnimating) {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current)
-        animationRef.current = null
-      }
-      return
-    }
-
-    let lastTime = performance.now()
-
-    function tick(now: number) {
-      const delta = now - lastTime
-      lastTime = now
-
-      setState((prev) => {
-        const newK =
-          (prev.k + prev.animationSpeed * (Math.min(delta, 100) / 16.667)) %
-          LIMITS.k[1]
-        return { ...prev, k: newK }
-      })
-
-      animationRef.current = requestAnimationFrame(tick)
-    }
-
-    animationRef.current = requestAnimationFrame(tick)
-
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current)
-      }
-    }
-  }, [state.isAnimating, state.animationSpeed])
-
   return {
     mode,
     state,
@@ -198,6 +158,7 @@ export function useOrbis() {
     toggleAnimation,
     applyPreset,
     shareUrl,
+    onKChange,
     presets: PRESETS,
   }
 }
