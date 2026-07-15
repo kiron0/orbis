@@ -347,7 +347,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     useEffect(() => {
       if (!state.isAnimating) return
 
-      animKRef.current = state.k
+      animKRef.current = stateRef.current.k
       let lastTime = performance.now()
       let lastSync = lastTime
       let animId: number
@@ -379,7 +379,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       animId = requestAnimationFrame(tick)
 
       return () => cancelAnimationFrame(animId)
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [state.isAnimating, drawFrame])
 
     useEffect(() => {
