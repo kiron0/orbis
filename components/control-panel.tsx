@@ -83,14 +83,14 @@ const COLOR_PALETTES = [
 ]
 
 const SIDEBAR_TAB_PATH =
-  "M .5,0 C .5,14 3,20 20,20 C 29,20 35.5,27 35.5,36 L 35.5,68 C 35.5,77 29,84 20,84 C 3,84 .5,90 .5,104"
+  "M .5,0 C .5,10.6 2.5,15.6 15.8,15.6 C 22.9,15.6 28,21.1 28,28.1 L 28,53 C 28,60 22.9,65.5 15.8,65.5 C 2.5,65.5 .5,70.4 .5,81"
 
 function SidebarTabShape() {
   return (
     <svg
       aria-hidden="true"
       className="fill-background pointer-events-none absolute inset-0 h-full w-full stroke-white/25"
-      viewBox="0 0 36 104"
+      viewBox="0 0 29 81"
     >
       <path d={`${SIDEBAR_TAB_PATH} Z`} stroke="none" />
       <path
@@ -147,7 +147,7 @@ export function ControlPanel({
           id="panel-toggle"
           aria-label="Open controls"
           className={cn(
-            "fixed top-1/2 left-0 z-[60] flex h-[104px] w-9 -translate-y-1/2 items-center justify-center bg-transparent text-white outline-none focus:outline-none",
+            "fixed top-1/2 left-0 z-[60] flex h-[81px] w-[29px] -translate-y-1/2 items-center justify-center bg-transparent text-white outline-none focus:outline-none",
             open ? "pointer-events-none opacity-0" : "opacity-100"
           )}
         >
@@ -166,7 +166,7 @@ export function ControlPanel({
         <SheetClose asChild>
           <button
             aria-label="Close controls"
-            className="absolute top-1/2 left-full z-[60] -ml-px flex h-[104px] w-9 -translate-y-1/2 items-center justify-center bg-transparent text-white outline-none focus:outline-none"
+            className="absolute top-1/2 left-full z-[60] -ml-px flex h-[81px] w-[29px] -translate-y-1/2 items-center justify-center bg-transparent text-white outline-none focus:outline-none"
           >
             <SidebarTabShape />
             <ChevronRight className="relative z-10 h-4 w-4 rotate-180" />
