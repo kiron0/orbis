@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 
-export function ZoomGuard() {
+export function PageGuard() {
   useEffect(() => {
     const preventTrackpadZoom = (event: WheelEvent) => {
       if (event.ctrlKey) event.preventDefault()

@@ -12,7 +12,7 @@ import {
 } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { Toaster } from "@/components/ui/sonner"
-import { ZoomGuard } from "@/components/zoom-guard"
+import { PageGuard } from "@/components/page-guard"
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -126,7 +126,7 @@ export default function RootLayout({
       )}
     >
       <body>
-        <ZoomGuard />
+        <PageGuard />
         {children}
         <Toaster />
       </body>
