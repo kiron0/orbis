@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
+
 import { PRESETS, type PatternPreset } from "@/lib/presets"
 import { parseShareLocation, toSharedState } from "@/lib/share"
 import { createShareToken, verifyShareToken } from "@/lib/share-token"
