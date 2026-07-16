@@ -22,6 +22,8 @@ import { toast } from "sonner"
 
 import { formatMultiplier } from "@/lib/format"
 import type { PatternPreset } from "@/lib/presets"
+import { MAX_SHARE_TITLE_LENGTH, shareTitleSchema } from "@/lib/share"
+import { getSuggestedShareTitle } from "@/lib/share-title"
 import { siteName } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import type { OrbisState } from "@/hooks/use-orbis"
@@ -261,15 +263,16 @@ export const ControlPanel = memo(function ControlPanel({
   presets,
   onExport,
 }: ControlPanelProps) {
-  const suggestedShareTitle = `Orbis k=${formatMultiplier(state.k)} · n=${state.n}`
+  const suggestedShareTitle = getSuggestedShareTitle(state.k, state.n)
   const [customShareTitle, setCustomShareTitle] = useState<string | null>(null)
   const shareTitle = customShareTitle ?? suggestedShareTitle
+  const shareTitleValid = shareTitleSchema.safeParse(shareTitle).success
   const [showPalette, setShowPalette] = useState(true)
   const [showPresets, setShowPresets] = useState(true)
   const [mobileSection, setMobileSection] = useState<MobileSection>("create")
 
   const updateShareTitle = (title: string) => {
-    setCustomShareTitle(title)
+    setCustomShareTitle(title.slice(0, MAX_SHARE_TITLE_LENGTH))
   }
 
   const openMobileSection = (section: MobileSection) => {
@@ -808,14 +811,17 @@ export const ControlPanel = memo(function ControlPanel({
                       id="share-title-mobile"
                       value={shareTitle}
                       onChange={(event) => updateShareTitle(event.target.value)}
-                      placeholder="My awesome pattern"
-                      maxLength={80}
+                      placeholder={suggestedShareTitle}
+                      maxLength={MAX_SHARE_TITLE_LENGTH}
                       className="h-9 w-full rounded-md border border-black/10 bg-neutral-50 px-3 text-xs text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-neutral-300 dark:border-white/15 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white/30"
                     />
+                    <p className="text-[10px] text-neutral-500 dark:text-white/35">
+                      {shareTitle.length}/{MAX_SHARE_TITLE_LENGTH}
+                    </p>
                   </div>
                   <button
                     onClick={handleShare}
-                    disabled={!shareTitle.trim()}
+                    disabled={!shareTitleValid}
                     className="flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 py-2 text-xs font-medium text-cyan-500 hover:bg-cyan-500/20 disabled:pointer-events-none disabled:opacity-50 dark:text-cyan-400"
                   >
                     <Share2 className="h-3.5 w-3.5" />
@@ -896,17 +902,20 @@ export const ControlPanel = memo(function ControlPanel({
                   id="share-title"
                   value={shareTitle}
                   onChange={(event) => updateShareTitle(event.target.value)}
-                  placeholder="Design title"
-                  maxLength={80}
+                  placeholder={suggestedShareTitle}
+                  maxLength={MAX_SHARE_TITLE_LENGTH}
                   autoFocus
                   className="h-9 w-full rounded-md border border-white/15 bg-white/[0.05] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/30"
                 />
+                <p className="mt-1 text-[11px] text-white/40">
+                  {shareTitle.length}/{MAX_SHARE_TITLE_LENGTH}
+                </p>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={handleShare}
-                  disabled={!shareTitle.trim()}
+                  disabled={!shareTitleValid}
                 >
                   Copy link
                 </AlertDialogAction>

@@ -19,7 +19,13 @@ export const sharedStateSchema = z
 
 export type SharedState = z.infer<typeof sharedStateSchema>
 
-export const shareTitleSchema = z.string().trim().min(1).max(80)
+export const MAX_SHARE_TITLE_LENGTH = 35
+
+export const shareTitleSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MAX_SHARE_TITLE_LENGTH)
 
 export const MAX_SHARE_TOKEN_LENGTH = 4_096
 
