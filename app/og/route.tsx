@@ -89,6 +89,30 @@ export async function GET(request: Request) {
           background: `radial-gradient(circle at center, ${state.colorStart}24 0%, transparent 58%)`,
         }}
       />
+      <div
+        style={{
+          position: "absolute",
+          top: -230,
+          left: -190,
+          width: 560,
+          height: 560,
+          display: "flex",
+          borderRadius: "50%",
+          background: `radial-gradient(circle at center, ${state.colorStart}70 0%, ${state.colorStart}24 44%, transparent 72%)`,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          right: -210,
+          bottom: -250,
+          width: 600,
+          height: 600,
+          display: "flex",
+          borderRadius: "50%",
+          background: `radial-gradient(circle at center, ${state.colorEnd}70 0%, ${state.colorEnd}24 44%, transparent 72%)`,
+        }}
+      />
       <svg
         width={WIDTH}
         height={HEIGHT}
