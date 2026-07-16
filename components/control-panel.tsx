@@ -24,7 +24,7 @@ import { formatMultiplier } from "@/lib/format"
 import type { PatternPreset } from "@/lib/presets"
 import { MAX_SHARE_TITLE_LENGTH, shareTitleSchema } from "@/lib/share"
 import { getSuggestedShareTitle } from "@/lib/share-title"
-import { siteName } from "@/lib/site"
+import { authorName, authorUrl, siteName } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import type { OrbisState } from "@/hooks/use-orbis"
 import {
@@ -855,6 +855,20 @@ export const ControlPanel = memo(function ControlPanel({
                     SVG Vector
                   </button>
                 </div>
+              </div>
+
+              <Separator className="bg-black/10 dark:bg-white/[0.06]" />
+
+              <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-white/40">
+                <span>Created by</span>
+                <a
+                  href={authorUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-neutral-700 transition-colors hover:text-cyan-400 dark:text-white/60"
+                >
+                  {authorName}
+                </a>
               </div>
             </div>
           </div>
