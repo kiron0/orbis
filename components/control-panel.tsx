@@ -261,10 +261,16 @@ export const ControlPanel = memo(function ControlPanel({
   presets,
   onExport,
 }: ControlPanelProps) {
-  const [shareTitle, setShareTitle] = useState("")
+  const suggestedShareTitle = `Orbis k=${formatMultiplier(state.k)} · n=${state.n}`
+  const [customShareTitle, setCustomShareTitle] = useState<string | null>(null)
+  const shareTitle = customShareTitle ?? suggestedShareTitle
   const [showPalette, setShowPalette] = useState(true)
   const [showPresets, setShowPresets] = useState(true)
   const [mobileSection, setMobileSection] = useState<MobileSection>("create")
+
+  const updateShareTitle = (title: string) => {
+    setCustomShareTitle(title)
+  }
 
   const openMobileSection = (section: MobileSection) => {
     if (open && mobileSection === section) {
@@ -801,7 +807,7 @@ export const ControlPanel = memo(function ControlPanel({
                     <input
                       id="share-title-mobile"
                       value={shareTitle}
-                      onChange={(event) => setShareTitle(event.target.value)}
+                      onChange={(event) => updateShareTitle(event.target.value)}
                       placeholder="My awesome pattern"
                       maxLength={80}
                       className="h-9 w-full rounded-md border border-black/10 bg-neutral-50 px-3 text-xs text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-neutral-300 dark:border-white/15 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white/30"
@@ -889,7 +895,7 @@ export const ControlPanel = memo(function ControlPanel({
                 <input
                   id="share-title"
                   value={shareTitle}
-                  onChange={(event) => setShareTitle(event.target.value)}
+                  onChange={(event) => updateShareTitle(event.target.value)}
                   placeholder="Design title"
                   maxLength={80}
                   autoFocus
