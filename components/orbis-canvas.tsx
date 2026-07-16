@@ -12,6 +12,7 @@ import { Minus, Plus, RotateCcw } from "lucide-react"
 
 import { formatMultiplier } from "@/lib/format"
 import { authorName, authorUrl } from "@/lib/site"
+import { cn } from "@/lib/utils"
 import type { OrbisState } from "@/hooks/use-orbis"
 
 export interface OrbisCanvasHandle {
@@ -23,6 +24,7 @@ interface OrbisCanvasProps {
   state: OrbisState
   sidebarOpen: boolean
   onKChange?: (k: number) => void
+  isPreview?: boolean
 }
 
 const SIDEBAR_WIDTH = 340
@@ -114,7 +116,10 @@ function createTargetPoints(
 }
 
 const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
-  function OrbisCanvas({ state, sidebarOpen, onKChange }, ref) {
+  function OrbisCanvas(
+    { state, sidebarOpen, onKChange, isPreview = false },
+    ref
+  ) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const containerRef = useRef<HTMLDivElement>(null)
     const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
@@ -603,7 +608,12 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           onPointerCancel={handlePointerUp}
         />
 
-        <div className="absolute bottom-4 left-4 hidden flex-col items-start gap-2 text-xs text-white/30 sm:flex">
+        <div
+          className={cn(
+            "absolute bottom-4 left-4 flex-col items-start gap-2 text-xs text-white/30",
+            isPreview ? "flex" : "hidden sm:flex"
+          )}
+        >
           <span className="pointer-events-none font-mono select-none">
             k = {formatMultiplier(state.k)} &nbsp;·&nbsp; n = {state.n}
           </span>

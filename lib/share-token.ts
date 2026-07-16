@@ -106,6 +106,17 @@ export async function createShareToken(
   return `${encodedPayload}.${signature}`
 }
 
+function decodeUnsignedToken(token: string): SharedPattern | null {
+  try {
+    const decoded = JSON.parse(bytesToText(base64urlDecode(token)))
+    const parsed = payloadSchema.safeParse(decoded)
+    if (!parsed.success) return null
+    return { title: parsed.data.title, state: parsed.data.state }
+  } catch {
+    return null
+  }
+}
+
 export async function verifyShareToken(
   token: string
 ): Promise<SharedPattern | null> {
@@ -113,14 +124,18 @@ export async function verifyShareToken(
     if (token.length > MAX_TOKEN_LENGTH) return null
 
     const dotIndex = token.lastIndexOf(".")
-    if (dotIndex < 1) return null
+    if (dotIndex < 1) {
+      return decodeUnsignedToken(token)
+    }
 
     const encodedPayload = token.slice(0, dotIndex)
     const signature = token.slice(dotIndex + 1)
 
     const secret = getSecret()
     const valid = await hmacVerify(encodedPayload, signature, secret)
-    if (!valid) return null
+    if (!valid) {
+      return decodeUnsignedToken(token)
+    }
 
     const decoded = JSON.parse(bytesToText(base64urlDecode(encodedPayload)))
     const parsed = payloadSchema.safeParse(decoded)

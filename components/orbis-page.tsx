@@ -81,6 +81,7 @@ function OrbisApp() {
         state={orbis.state}
         sidebarOpen={!isPreview && sidebarOpen}
         onKChange={orbis.onKChange}
+        isPreview={isPreview}
       />
       {!isPreview && (
         <ControlPanel
