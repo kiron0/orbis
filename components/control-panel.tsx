@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { memo, useCallback, useState } from "react"
 import Image from "next/image"
 import {
   ChevronDown,
@@ -117,7 +117,7 @@ function SidebarTabShape() {
   )
 }
 
-export function ControlPanel({
+export const ControlPanel = memo(function ControlPanel({
   open,
   onOpenChange,
   state,
@@ -804,4 +804,4 @@ export function ControlPanel({
       </nav>
     </Sheet>
   )
-}
+})

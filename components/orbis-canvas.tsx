@@ -153,7 +153,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     })
 
     const rafRef = useRef<number | null>(null)
-    const dirtyRef = useRef(true)
 
     const handleResize = useCallback((width: number, height: number) => {
       const canvas = canvasRef.current
@@ -165,13 +164,13 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       canvas.style.height = `${height}px`
       ctxRef.current = canvas.getContext("2d", { alpha: false }) ?? null
       sizeRef.current = { width, height, dpr }
-      dirtyRef.current = true
     }, [])
 
     const drawFrame = useCallback(() => {
       const ctx = ctxRef.current
+      if (!ctx) return
       const { width, height, dpr } = sizeRef.current
-      if (!ctx || width === 0 || height === 0) return
+      if (width === 0 || height === 0) return
 
       const s = stateRef.current
       const tf = transformRef.current
@@ -324,27 +323,20 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     }, [])
 
     const scheduleFrame = useCallback(() => {
+      if (stateRef.current.isAnimating) return
       if (rafRef.current !== null) return
       rafRef.current = requestAnimationFrame(() => {
         rafRef.current = null
-        if (dirtyRef.current) {
-          dirtyRef.current = false
-          drawFrame()
-        }
+        drawFrame()
       })
     }, [drawFrame])
-
-    const markDirty = useCallback(() => {
-      dirtyRef.current = true
-      scheduleFrame()
-    }, [scheduleFrame])
 
     useEffect(() => {
       if (!state.isAnimating) {
         animKRef.current = state.k
       }
-      markDirty()
-    }, [state, sidebarOpen, markDirty])
+      scheduleFrame()
+    }, [state, sidebarOpen, scheduleFrame])
 
     useEffect(() => {
       if (!state.isAnimating) return
@@ -362,7 +354,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         animKRef.current =
           (animKRef.current + speed * (Math.min(delta, 100) / 16.667)) % K_MAX
 
-        dirtyRef.current = true
         animId = requestAnimationFrame(tick)
 
         if (now - lastSync > 100) {
@@ -370,12 +361,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           onKChangeRef.current?.(animKRef.current)
         }
 
-        if (rafRef.current !== null) {
-          cancelAnimationFrame(rafRef.current)
-          rafRef.current = null
-        }
         drawFrame()
-        dirtyRef.current = false
       }
 
       animId = requestAnimationFrame(tick)
@@ -392,23 +378,20 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         if (!entry) return
         const { width, height } = entry.contentRect
         handleResize(width, height)
-        markDirty()
+        scheduleFrame()
       })
       observer.observe(container)
 
       const rect = container.getBoundingClientRect()
       handleResize(rect.width, rect.height)
-      markDirty()
+      scheduleFrame()
 
       return () => observer.disconnect()
-    }, [handleResize, markDirty])
+    }, [handleResize, scheduleFrame])
 
     useEffect(() => {
       return () => {
-        if (rafRef.current !== null) {
-          cancelAnimationFrame(rafRef.current)
-          rafRef.current = null
-        }
+        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
       }
     }, [])
 
@@ -530,13 +513,18 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
     const handlePointerMove = useCallback(
       (e: React.PointerEvent) => {
-        activePointers.current = activePointers.current.map((p) =>
-          p.id === e.pointerId ? { ...p, x: e.clientX, y: e.clientY } : p
-        )
+        const pointers = activePointers.current
+        for (let i = 0; i < pointers.length; i++) {
+          if (pointers[i].id === e.pointerId) {
+            pointers[i].x = e.clientX
+            pointers[i].y = e.clientY
+            break
+          }
+        }
 
-        if (activePointers.current.length === 2) {
-          const p1 = activePointers.current[0]
-          const p2 = activePointers.current[1]
+        if (pointers.length === 2) {
+          const p1 = pointers[0]
+          const p2 = pointers[1]
           const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y)
           if (initialDistance.current > 0) {
             const factor = dist / initialDistance.current
@@ -547,32 +535,37 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
             )
             transformRef.current = { ...tf, scale }
             setShowReset(scale !== 1 || tf.x !== 0 || tf.y !== 0)
-            markDirty()
+            scheduleFrame()
           }
-        } else if (isPanning.current && activePointers.current.length === 1) {
+        } else if (isPanning.current && pointers.length === 1) {
           const dx = e.clientX - panStart.current.x
           const dy = e.clientY - panStart.current.y
           panStart.current = { x: e.clientX, y: e.clientY }
           const tf = transformRef.current
           transformRef.current = { ...tf, x: tf.x + dx, y: tf.y + dy }
           setShowReset(true)
-          markDirty()
+          scheduleFrame()
         }
       },
-      [markDirty]
+      [scheduleFrame]
     )
 
     const handlePointerUp = useCallback((e: React.PointerEvent) => {
-      activePointers.current = activePointers.current.filter(
-        (p) => p.id !== e.pointerId
-      )
-      if (activePointers.current.length < 2) {
+      const pointers = activePointers.current
+      let writeIdx = 0
+      for (let i = 0; i < pointers.length; i++) {
+        if (pointers[i].id !== e.pointerId) {
+          pointers[writeIdx++] = pointers[i]
+        }
+      }
+      pointers.length = writeIdx
+      if (pointers.length < 2) {
         initialDistance.current = 0
       }
-      if (activePointers.current.length === 0) {
+      if (pointers.length === 0) {
         isPanning.current = false
-      } else if (activePointers.current.length === 1) {
-        const remaining = activePointers.current[0]
+      } else if (pointers.length === 1) {
+        const remaining = pointers[0]
         panStart.current = { x: remaining.x, y: remaining.y }
         isPanning.current = true
       }
@@ -581,8 +574,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     const resetView = useCallback(() => {
       transformRef.current = { x: 0, y: 0, scale: 1 }
       setShowReset(false)
-      markDirty()
-    }, [markDirty])
+      scheduleFrame()
+    }, [scheduleFrame])
 
     const zoomBy = useCallback(
       (factor: number) => {
@@ -590,9 +583,9 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         const scale = Math.max(0.1, Math.min(20, tf.scale * factor))
         transformRef.current = { ...tf, scale }
         setShowReset(scale !== 1 || tf.x !== 0 || tf.y !== 0)
-        markDirty()
+        scheduleFrame()
       },
-      [markDirty]
+      [scheduleFrame]
     )
 
     return (

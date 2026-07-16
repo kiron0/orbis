@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 
 import { PRESETS, type PatternPreset } from "@/lib/presets"
@@ -104,8 +104,8 @@ export function useOrbis() {
     }))
   }, [])
 
-  const shareUrl = useCallback(
-    async (title: string) => {
+  const shareUrl = useMemo(
+    () => async (title: string) => {
       const token = await createShareToken(toSharedState(state), title)
       const url = `${window.location.origin}${window.location.pathname}?share=${token}`
       await navigator.clipboard.writeText(url)
