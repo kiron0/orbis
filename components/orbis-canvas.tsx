@@ -484,6 +484,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     const activePointers = useRef<{ id: number; x: number; y: number }[]>([])
     const initialDistance = useRef<number>(0)
     const initialScale = useRef<number>(1)
+    const initialPinchCanvasPoint = useRef({ x: 0, y: 0 })
 
     useEffect(() => {
       const canvas = canvasRef.current
@@ -496,6 +497,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     }, [])
 
     const handlePointerDown = useCallback((e: React.PointerEvent) => {
+      if (activePointers.current.some((p) => p.id === e.pointerId)) return
+
       activePointers.current.push({
         id: e.pointerId,
         x: e.clientX,
@@ -514,8 +517,28 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         isPanning.current = false
         const p1 = activePointers.current[0]
         const p2 = activePointers.current[1]
-        initialDistance.current = Math.hypot(p2.x - p1.x, p2.y - p1.y)
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y)
+        initialDistance.current = dist
         initialScale.current = transformRef.current.scale
+
+        const mx = (p1.x + p2.x) / 2
+        const my = (p1.y + p2.y) / 2
+        const { width, height } = sizeRef.current
+        const drawingArea = getDrawingArea(
+          width,
+          height,
+          sidebarOpenRef.current
+        )
+        const centerX = drawingArea.centerX
+        const centerY = drawingArea.centerY
+
+        const mxLocal = mx - centerX
+        const myLocal = my - centerY
+
+        initialPinchCanvasPoint.current = {
+          x: (mxLocal - transformRef.current.x) / transformRef.current.scale,
+          y: (myLocal - transformRef.current.y) / transformRef.current.scale,
+        }
       }
     }, [])
 
@@ -536,13 +559,31 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y)
           if (initialDistance.current > 0) {
             const factor = dist / initialDistance.current
-            const tf = transformRef.current
             const scale = Math.max(
               0.1,
               Math.min(20, initialScale.current * factor)
             )
-            transformRef.current = { ...tf, scale }
-            setShowReset(scale !== 1 || tf.x !== 0 || tf.y !== 0)
+
+            const mx = (p1.x + p2.x) / 2
+            const my = (p1.y + p2.y) / 2
+            const { width, height } = sizeRef.current
+            const drawingArea = getDrawingArea(
+              width,
+              height,
+              sidebarOpenRef.current
+            )
+            const centerX = drawingArea.centerX
+            const centerY = drawingArea.centerY
+
+            const mxLocal = mx - centerX
+            const myLocal = my - centerY
+
+            const cp = initialPinchCanvasPoint.current
+            const nextX = mxLocal - cp.x * scale
+            const nextY = myLocal - cp.y * scale
+
+            transformRef.current = { x: nextX, y: nextY, scale }
+            setShowReset(scale !== 1 || nextX !== 0 || nextY !== 0)
             scheduleFrame()
           }
         } else if (isPanning.current && pointers.length === 1) {
