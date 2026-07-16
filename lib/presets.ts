@@ -43,4 +43,6 @@ export const PRESETS: PatternPreset[] = [
     n: 600,
     description: "Smooth sweeping pinwheel arms",
   },
+  { name: "Cascade", k: 134, n: 200, description: "Cascading radial fan" },
+  { name: "Mesh", k: 41, n: 1000, description: "Dense woven mesh grid" },
 ]

@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useCallback, useState } from "react"
+import { memo, useCallback, useRef, useState } from "react"
 import Image from "next/image"
 import {
   ChevronDown,
@@ -9,8 +9,10 @@ import {
   Download,
   FileCode2,
   FileImage,
+  Minus,
   Pause,
   Play,
+  Plus,
   RotateCcw,
   Share2,
   SlidersHorizontal,
@@ -114,6 +116,127 @@ function SidebarTabShape() {
         vectorEffect="non-scaling-stroke"
       />
     </svg>
+  )
+}
+
+interface StepperInputProps {
+  value: number
+  onChange: (value: number) => void
+  min: number
+  max: number
+  defaultStep: number
+  formatStep?: (v: number) => string
+}
+
+function StepperInput({
+  value,
+  onChange,
+  min,
+  max,
+  defaultStep,
+  formatStep,
+}: StepperInputProps) {
+  const fmt = formatStep ?? ((v: number) => String(v))
+  const [stepAmount, setStepAmount] = useState(defaultStep)
+  const [rawText, setRawText] = useState(fmt(defaultStep))
+  const inputRef = useRef<HTMLInputElement>(null)
+  const composingRef = useRef(false)
+  const maxLength = String(max).length + 4
+
+  const trimmed = rawText.trim()
+  const parsedStep =
+    trimmed === "" || trimmed === "." || trimmed === "0."
+      ? 0
+      : parseFloat(trimmed)
+  const step = Number.isNaN(parsedStep) || parsedStep < 0 ? 0 : parsedStep
+  const canDec = step > 0 && value - step >= min - 1e-9
+  const canInc = step > 0 && value + step <= max + 1e-9
+
+  const commitStep = (raw: string) => {
+    const t = raw.trim()
+    if (t === "" || t === "." || t === "0.") {
+      setRawText(fmt(stepAmount))
+      return
+    }
+    const parsed = parseFloat(t)
+    if (!Number.isNaN(parsed) && Number.isFinite(parsed) && parsed >= 0) {
+      setStepAmount(parsed)
+      setRawText(t)
+    } else {
+      setRawText(fmt(stepAmount))
+    }
+  }
+
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        disabled={!canDec}
+        onClick={() => {
+          const next = Math.round((value - step) * 100) / 100
+          onChange(Math.max(min, next))
+        }}
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/10 bg-neutral-50 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 disabled:pointer-events-none disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white/80"
+      >
+        <Minus className="h-3 w-3" />
+      </button>
+      <input
+        ref={inputRef}
+        type="text"
+        inputMode="decimal"
+        value={rawText}
+        maxLength={maxLength}
+        onCompositionStart={() => {
+          composingRef.current = true
+        }}
+        onCompositionEnd={(e) => {
+          composingRef.current = false
+          commitStep(e.currentTarget.value)
+        }}
+        onChange={(e) => {
+          if (composingRef.current) return
+          const raw = e.target.value
+          if (!/^[\d.]*$/.test(raw)) {
+            e.target.value = raw.replace(/[^\d.]/g, "")
+            return
+          }
+          if (raw.length > maxLength) return
+          const dotIdx = raw.indexOf(".")
+          if (dotIdx !== -1 && raw.length - dotIdx > 3) return
+          if ((raw.match(/\./g) ?? []).length > 1) return
+          const parsed = parseFloat(raw)
+          if (
+            raw !== "" &&
+            raw !== "." &&
+            !Number.isNaN(parsed) &&
+            parsed > max
+          ) {
+            return
+          }
+          setRawText(raw)
+        }}
+        onBlur={(e) => {
+          if (!composingRef.current) commitStep(e.target.value)
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            ;(e.target as HTMLInputElement).blur()
+          }
+        }}
+        className="h-7 min-w-0 flex-1 rounded-md border border-black/10 bg-neutral-50 px-2 text-center font-mono text-xs text-neutral-800 outline-none focus:border-neutral-300 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:focus:border-white/30"
+      />
+      <button
+        type="button"
+        disabled={!canInc}
+        onClick={() => {
+          const next = Math.round((value + step) * 100) / 100
+          onChange(Math.min(max, next))
+        }}
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/10 bg-neutral-50 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 disabled:pointer-events-none disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white/80"
+      >
+        <Plus className="h-3 w-3" />
+      </button>
+    </div>
   )
 }
 
@@ -271,6 +394,14 @@ export const ControlPanel = memo(function ControlPanel({
                 max={200}
                 step={0.01}
               />
+              <StepperInput
+                value={state.k}
+                onChange={setK}
+                min={0}
+                max={200}
+                defaultStep={0.01}
+                formatStep={formatMultiplier}
+              />
             </div>
             <div
               className={cn(
@@ -300,6 +431,13 @@ export const ControlPanel = memo(function ControlPanel({
                 min={2}
                 max={1000}
                 step={1}
+              />
+              <StepperInput
+                value={state.n}
+                onChange={(v) => setN(Math.round(v))}
+                min={2}
+                max={1000}
+                defaultStep={1}
               />
             </div>
             <div className={cn(mobileSection !== "create" && "max-sm:hidden")}>
