@@ -32,7 +32,7 @@ const DEFAULT_STATE: OrbisState = {
   glowEnabled: true,
   glowIntensity: 8,
   isAnimating: false,
-  animationSpeed: 0.005,
+  animationSpeed: 0.0025,
   showPoints: false,
   showCircle: false,
 }

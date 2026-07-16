@@ -508,26 +508,41 @@ export const ControlPanel = memo(function ControlPanel({
                 </button>
               </div>
               {state.isAnimating && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-neutral-500 dark:text-white/50">
-                      Speed
-                    </span>
-                    <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40">
-                      {state.animationSpeed.toFixed(3)}
-                    </span>
+                <div className="animate-in fade-in slide-in-from-top-1 space-y-1.5 duration-200">
+                  <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                    Speed
+                  </span>
+                  <div className="grid grid-cols-7 gap-1 rounded-lg border border-black/10 bg-neutral-100 p-0.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
+                    {(
+                      [
+                        [0.00125, "0.25x"],
+                        [0.0025, "0.5x"],
+                        [0.005, "1x"],
+                        [0.00625, "1.25x"],
+                        [0.0075, "1.5x"],
+                        [0.00875, "1.75x"],
+                        [0.01, "2x"],
+                      ] as const
+                    ).map(([value, label]) => {
+                      const isSelected =
+                        Math.abs(state.animationSpeed - value) < 1e-5
+                      return (
+                        <button
+                          key={label}
+                          type="button"
+                          onClick={() => setAnimationSpeed(value)}
+                          className={cn(
+                            "rounded-md py-1 text-center font-mono text-[10px] font-medium transition-all duration-150",
+                            isSelected
+                              ? "bg-white text-cyan-600 shadow-sm dark:bg-zinc-800 dark:text-cyan-400"
+                              : "text-neutral-500 hover:text-neutral-900 dark:text-white/40 dark:hover:text-white/80"
+                          )}
+                        >
+                          {label}
+                        </button>
+                      )
+                    })}
                   </div>
-                  <Slider
-                    aria-label="Animation speed"
-                    value={[state.animationSpeed]}
-                    onValueChange={(val: number | readonly number[]) => {
-                      const v = Array.isArray(val) ? val[0] : val
-                      setAnimationSpeed(v)
-                    }}
-                    min={0.001}
-                    max={0.1}
-                    step={0.001}
-                  />
                 </div>
               )}
             </div>

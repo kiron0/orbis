@@ -361,7 +361,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
         animId = requestAnimationFrame(tick)
 
-        if (now - lastSync > 100) {
+        if (now - lastSync > 16) {
           lastSync = now
           onKChangeRef.current?.(animKRef.current)
         }
