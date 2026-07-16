@@ -1,9 +1,10 @@
 "use client"
 
-import { memo, useEffect, useRef } from "react"
+import { memo, useEffect, useRef, useState } from "react"
 
 import type { PatternPreset } from "@/lib/presets"
 import { cn } from "@/lib/utils"
+import { Skeleton } from "@/components/ui/skeleton"
 
 interface PresetButtonProps {
   preset: PatternPreset
@@ -66,11 +67,29 @@ export const PresetButton = memo(function PresetButton({
   onSelect,
 }: PresetButtonProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [isPainted, setIsPainted] = useState(false)
 
   useEffect(() => {
-    if (canvasRef.current) {
-      const previewN = Math.min(preset.n, 80)
-      drawPatternPreview(canvasRef.current, preset.k, previewN)
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    setIsPainted(false)
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect
+        if (width > 0 && height > 0) {
+          const previewN = Math.min(preset.n, 80)
+          drawPatternPreview(canvas, preset.k, previewN)
+          setIsPainted(true)
+        }
+      }
+    })
+
+    observer.observe(canvas)
+
+    return () => {
+      observer.disconnect()
     }
   }, [preset.k, preset.n])
 
@@ -84,11 +103,19 @@ export const PresetButton = memo(function PresetButton({
           : "border-white/5 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.05]"
       )}
     >
-      <canvas
-        ref={canvasRef}
-        className="h-12 w-12 rounded-lg"
-        style={{ width: 48, height: 48 }}
-      />
+      <div className="relative h-12 w-12 shrink-0">
+        {!isPainted && (
+          <Skeleton className="absolute inset-0 rounded-lg bg-white/[0.06]" />
+        )}
+        <canvas
+          ref={canvasRef}
+          className={cn(
+            "h-12 w-12 rounded-lg transition-opacity duration-200",
+            isPainted ? "opacity-100" : "opacity-0"
+          )}
+          style={{ width: 48, height: 48 }}
+        />
+      </div>
       <span className="text-[10px] font-medium text-white/60 group-hover:text-white/80">
         {preset.name}
       </span>
