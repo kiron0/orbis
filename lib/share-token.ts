@@ -1,5 +1,3 @@
-import { z } from "zod"
-
 import { sharedStateSchema, shareTitleSchema, type SharedState } from "./share"
 
 const MAX_TOKEN_LENGTH = 4_096
@@ -11,13 +9,6 @@ export interface SharedPattern {
   title: string
   state: SharedState
 }
-
-const payloadSchema = z
-  .object({
-    title: shareTitleSchema,
-    state: sharedStateSchema,
-  })
-  .strict()
 
 function getSecret(): string {
   const secret = process.env.NEXT_PUBLIC_ORBIS_SHARE_SECRET?.trim()
@@ -182,17 +173,6 @@ export async function createShareToken(
   return base64urlEncode(output)
 }
 
-function decodeLegacyToken(token: string): SharedPattern | null {
-  try {
-    const decoded = JSON.parse(new TextDecoder().decode(base64urlDecode(token)))
-    const parsed = payloadSchema.safeParse(decoded)
-    if (!parsed.success) return null
-    return { title: parsed.data.title, state: parsed.data.state }
-  } catch {
-    return null
-  }
-}
-
 export async function verifyShareToken(
   token: string
 ): Promise<SharedPattern | null> {
@@ -200,31 +180,20 @@ export async function verifyShareToken(
     if (!token || token.length > MAX_TOKEN_LENGTH) return null
 
     const raw = base64urlDecode(token)
+    if (raw.length < 1 + 12 + 16 || raw[0] !== TOKEN_VERSION) return null
 
-    if (raw.length > 0 && raw[0] === TOKEN_VERSION) {
-      if (raw.length < 1 + 12 + 16) return null
+    const secret = getSecret()
+    const iv = raw.slice(1, 13)
+    const ciphertext = raw.slice(13)
 
-      const secret = getSecret()
-      const iv = raw.slice(1, 13)
-      const ciphertext = raw.slice(13)
+    const key = await deriveKey(secret)
+    const plaintext = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: iv as Uint8Array<ArrayBuffer> },
+      key,
+      ciphertext as Uint8Array<ArrayBuffer>
+    )
 
-      const key = await deriveKey(secret)
-      const plaintext = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: iv as Uint8Array<ArrayBuffer> },
-        key,
-        ciphertext as Uint8Array<ArrayBuffer>
-      )
-
-      return decodeState(new Uint8Array(plaintext))
-    }
-
-    const dotIndex = token.lastIndexOf(".")
-    if (dotIndex >= 1) {
-      const encodedPayload = token.slice(0, dotIndex)
-      return decodeLegacyToken(encodedPayload)
-    }
-
-    return decodeLegacyToken(token)
+    return decodeState(new Uint8Array(plaintext))
   } catch {
     return null
   }

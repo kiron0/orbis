@@ -119,7 +119,7 @@ describe("share token", () => {
     expect(result!.state.showCircle).toBe(true)
   })
 
-  test("handles legacy unsigned JSON token", async () => {
+  test("rejects legacy unsigned JSON token", async () => {
     const payload = JSON.stringify({ title: "Old design", state })
     let binary = ""
     const bytes = new TextEncoder().encode(payload)
@@ -129,9 +129,6 @@ describe("share token", () => {
       .replace(/\//g, "_")
       .replace(/=+$/, "")
 
-    const result = await verifyShareToken(legacyToken)
-    expect(result).not.toBeNull()
-    expect(result!.title).toBe("Old design")
-    expect(result!.state.k).toBe(state.k)
+    expect(await verifyShareToken(legacyToken)).toBeNull()
   })
 })
