@@ -25,6 +25,7 @@ interface OrbisCanvasProps {
   sidebarOpen: boolean
   onKChange?: (k: number) => void
   isPreview?: boolean
+  isDark?: boolean
 }
 
 const SIDEBAR_WIDTH = 340
@@ -117,7 +118,7 @@ function createTargetPoints(
 
 const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
   function OrbisCanvas(
-    { state, sidebarOpen, onKChange, isPreview = false },
+    { state, sidebarOpen, onKChange, isPreview = false, isDark = true },
     ref
   ) {
     const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -133,6 +134,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     sidebarOpenRef.current = sidebarOpen
     const onKChangeRef = useRef(onKChange)
     onKChangeRef.current = onKChange
+    const isDarkRef = useRef(isDark)
+    isDarkRef.current = isDark
 
     const animKRef = useRef(state.k)
 
@@ -187,7 +190,18 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      ctx.fillStyle = "#09090b"
+      const isDark = isDarkRef.current
+      const computed = getComputedStyle(
+        canvasRef.current || document.documentElement
+      )
+      const bg =
+        computed.getPropertyValue("--background").trim() ||
+        (isDark ? "#09090b" : "#ffffff")
+      const fg =
+        computed.getPropertyValue("--foreground").trim() ||
+        (isDark ? "#ffffff" : "#000000")
+
+      ctx.fillStyle = bg
       ctx.fillRect(0, 0, width, height)
 
       ctx.save()
@@ -234,10 +248,12 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       if (showCircle) {
         ctx.beginPath()
         ctx.arc(0, 0, radius, 0, TWO_PI)
-        ctx.strokeStyle = "rgba(255,255,255,0.35)"
+        ctx.strokeStyle = fg
+        ctx.globalAlpha = 0.35
         ctx.lineWidth = 1 / tf.scale
         ctx.shadowBlur = 0
         ctx.stroke()
+        ctx.globalAlpha = 1
       }
 
       ctx.lineWidth = lineWidth
@@ -317,7 +333,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       if (showPoints) {
         const ptR = Math.max(1.5, 3 / tf.scale)
-        ctx.fillStyle = "rgba(255,255,255,0.7)"
+        ctx.fillStyle = fg
+        ctx.globalAlpha = 0.7
         ctx.beginPath()
         for (let i = 0; i < n; i++) {
           const x = xs[i]
@@ -346,6 +363,11 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       }
       scheduleFrame()
     }, [state, sidebarOpen, scheduleFrame])
+
+    useEffect(() => {
+      isDarkRef.current = isDark
+      scheduleFrame()
+    }, [isDark, scheduleFrame])
 
     useEffect(() => {
       if (!state.isAnimating) return
@@ -461,20 +483,28 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           }
         }
 
+        const computed = getComputedStyle(document.documentElement)
+        const bg =
+          computed.getPropertyValue("--background").trim() ||
+          (isDark ? "#09090b" : "#ffffff")
+        const fg =
+          computed.getPropertyValue("--foreground").trim() ||
+          (isDark ? "#ffffff" : "#000000")
+
         const pointRadius = Math.max(1.5, 3 / tf.scale)
         let pointElements = ""
         if (s.showPoints) {
           for (let i = 0; i < s.n; i++) {
-            pointElements += `<circle cx="${xs[i]}" cy="${ys[i]}" r="${pointRadius}" fill="rgba(255,255,255,0.7)" />`
+            pointElements += `<circle cx="${xs[i]}" cy="${ys[i]}" r="${pointRadius}" fill="${fg}" opacity="0.7" />`
           }
         }
         const filter = s.glowEnabled
           ? `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s.glowIntensity / 2}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
           : ""
         const circleElement = s.showCircle
-          ? `<circle r="${radius}" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="${1 / tf.scale}"/>`
+          ? `<circle r="${radius}" fill="none" stroke="${fg}" stroke-opacity="0.35" stroke-width="${1 / tf.scale}"/>`
           : ""
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="#09090b"/>${filter}<g transform="translate(${drawingArea.centerX + tf.x} ${drawingArea.centerY + tf.y}) scale(${tf.scale})">${circleElement}<g fill="none" stroke-width="${s.lineWidth}" opacity="${s.opacity}"${s.glowEnabled ? ' filter="url(#glow)"' : ""}>${lines.join("")}</g>${pointElements}</g></svg>`
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${bg}"/>${filter}<g transform="translate(${drawingArea.centerX + tf.x} ${drawingArea.centerY + tf.y}) scale(${tf.scale})">${circleElement}<g fill="none" stroke-width="${s.lineWidth}" opacity="${s.opacity}"${s.glowEnabled ? ' filter="url(#glow)"' : ""}>${lines.join("")}</g>${pointElements}</g></svg>`
         const url = URL.createObjectURL(
           new Blob([svg], { type: "image/svg+xml;charset=utf-8" })
         )
@@ -661,7 +691,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
         <div
           className={cn(
-            "absolute bottom-4 left-4 flex-col items-start gap-2 text-xs text-white/30",
+            "absolute bottom-4 left-4 flex-col items-start gap-2 text-xs text-neutral-500/60 dark:text-white/30",
             isPreview ? "flex" : "hidden sm:flex"
           )}
         >
@@ -681,12 +711,12 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           </div>
         </div>
 
-        <div className="absolute top-4 right-4 hidden overflow-hidden rounded-lg border border-white/25 bg-zinc-800/90 text-white shadow-lg backdrop-blur-md sm:flex">
+        <div className="absolute top-4 right-4 hidden overflow-hidden rounded-lg border border-black/10 bg-white/90 text-neutral-800 shadow-lg backdrop-blur-md sm:flex dark:border-white/25 dark:bg-zinc-800/90 dark:text-white">
           <button
             type="button"
             onClick={() => zoomBy(1 / 1.2)}
             aria-label="Zoom out"
-            className="p-1.5 transition-colors hover:bg-zinc-700"
+            className="p-1.5 transition-colors hover:bg-neutral-100 dark:hover:bg-zinc-700"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -694,7 +724,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
             type="button"
             onClick={() => zoomBy(1.2)}
             aria-label="Zoom in"
-            className="border-l border-white/20 p-1.5 transition-colors hover:bg-zinc-700"
+            className="border-l border-black/10 p-1.5 transition-colors hover:bg-neutral-100 dark:border-white/20 dark:hover:bg-zinc-700"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -704,14 +734,14 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           <>
             <button
               onClick={resetView}
-              className="absolute right-4 bottom-4 hidden rounded-lg border border-white/25 bg-zinc-800/90 px-3 py-1.5 font-mono text-xs text-white/90 backdrop-blur-md transition-colors hover:bg-zinc-700 hover:text-white sm:block"
+              className="absolute right-4 bottom-4 hidden rounded-lg border border-black/10 bg-white/90 px-3 py-1.5 font-mono text-xs text-neutral-800 backdrop-blur-md transition-colors hover:bg-neutral-100 sm:block dark:border-white/25 dark:bg-zinc-800/90 dark:text-white/90 dark:hover:bg-zinc-700"
             >
               Reset View
             </button>
             <button
               onClick={resetView}
               aria-label="Reset view"
-              className="absolute top-4 right-4 rounded-lg border border-white/25 bg-zinc-800/90 p-2 text-white/90 backdrop-blur-md transition-colors hover:bg-zinc-700 hover:text-white sm:hidden"
+              className="absolute top-4 right-4 rounded-lg border border-black/10 bg-white/90 p-2 text-neutral-800 backdrop-blur-md transition-colors hover:bg-neutral-100 sm:hidden dark:border-white/25 dark:bg-zinc-800/90 dark:text-white/90 dark:hover:bg-zinc-700"
             >
               <RotateCcw className="h-4 w-4" />
             </button>

@@ -56,6 +56,7 @@ import {
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { PresetButton } from "@/components/preset-button"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 interface ControlPanelProps {
   open: boolean
@@ -79,6 +80,19 @@ interface ControlPanelProps {
   onExport: (format: "png" | "svg") => void
 }
 
+function resolveForegroundHex(): string {
+  if (typeof window === "undefined") return "#000000"
+  const raw = getComputedStyle(document.documentElement)
+    .getPropertyValue("--foreground")
+    .trim()
+  const ctx = document.createElement("canvas").getContext("2d")
+  if (!ctx) return "#000000"
+  ctx.fillStyle = raw
+  return ctx.fillStyle
+}
+
+const THEME_FOREGROUND = "__theme_fg__"
+
 const COLOR_PALETTES = [
   { start: "#4f46e5", end: "#f43f5e", name: "Midnight Neon" },
   { start: "#818cf8", end: "#c084fc", name: "Nebula Purple" },
@@ -95,7 +109,7 @@ const COLOR_PALETTES = [
   { start: "#6b21a8", end: "#db2777", name: "Royal Plum" },
   { start: "#c084fc", end: "#fbcfe8", name: "Aura Quartz" },
   { start: "#94a3b8", end: "#e2e8f0", name: "Platinum" },
-  { start: "#ffffff", end: "#ffffff", name: "White Light" },
+  { start: THEME_FOREGROUND, end: THEME_FOREGROUND, name: "Foreground" },
 ]
 
 const SIDEBAR_TAB_PATH =
@@ -107,7 +121,7 @@ function SidebarTabShape() {
   return (
     <svg
       aria-hidden="true"
-      className="fill-background pointer-events-none absolute inset-0 h-full w-full stroke-white/25"
+      className="fill-background pointer-events-none absolute inset-0 h-full w-full stroke-black/10 dark:stroke-white/25"
       viewBox="0 0 29 81"
     >
       <path d={`${SIDEBAR_TAB_PATH} Z`} stroke="none" />
@@ -178,7 +192,7 @@ function StepperInput({
           const next = Math.round((value - step) * 100) / 100
           onChange(Math.max(min, next))
         }}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/10 bg-neutral-50 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 disabled:pointer-events-none disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white/80"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/10 bg-neutral-50 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 disabled:pointer-events-none disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white/90"
       >
         <Minus className="h-3 w-3" />
       </button>
@@ -234,7 +248,7 @@ function StepperInput({
           const next = Math.round((value + step) * 100) / 100
           onChange(Math.min(max, next))
         }}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/10 bg-neutral-50 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 disabled:pointer-events-none disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white/80"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/10 bg-neutral-50 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 disabled:pointer-events-none disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white/90"
       >
         <Plus className="h-3 w-3" />
       </button>
@@ -305,7 +319,7 @@ export const ControlPanel = memo(function ControlPanel({
           id="panel-toggle"
           aria-label="Open controls"
           className={cn(
-            "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-[60] flex h-12 -translate-x-1/2 items-center justify-center gap-2 rounded-full border border-white/20 bg-zinc-900/90 px-5 text-xs font-medium text-white shadow-xl shadow-black/40 backdrop-blur-xl outline-none focus:outline-none sm:top-1/2 sm:bottom-auto sm:left-0 sm:h-[81px] sm:w-[29px] sm:-translate-x-0 sm:-translate-y-1/2 sm:gap-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:shadow-none sm:backdrop-blur-none",
+            "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-[60] flex h-12 -translate-x-1/2 items-center justify-center gap-2 rounded-full border border-white/20 bg-zinc-900/90 px-5 text-xs font-medium text-white shadow-xl shadow-black/40 backdrop-blur-xl outline-none focus:outline-none sm:top-1/2 sm:bottom-auto sm:left-0 sm:h-[81px] sm:w-[29px] sm:-translate-x-0 sm:-translate-y-1/2 sm:gap-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:text-neutral-800 sm:shadow-none sm:backdrop-blur-none dark:sm:text-white",
             open ? "pointer-events-none opacity-0" : "opacity-100"
           )}
         >
@@ -323,35 +337,38 @@ export const ControlPanel = memo(function ControlPanel({
         showCloseButton={false}
         showOverlay={false}
         onInteractOutside={(event) => event.preventDefault()}
-        className="orbis-sidebar bg-background w-[340px] border-white/25 p-0 shadow-2xl shadow-black/70"
+        className="orbis-sidebar bg-background w-[340px] border-black/10 p-0 shadow-2xl shadow-black/70 dark:border-white/25"
       >
         <SheetClose asChild>
           <button
             aria-label="Close controls"
-            className="absolute z-[60] hidden h-[81px] w-[29px] items-center justify-center bg-transparent outline-none focus:outline-none sm:top-1/2 sm:left-full sm:-ml-px sm:flex sm:-translate-y-1/2"
+            className="absolute z-[60] hidden h-[81px] w-[29px] items-center justify-center bg-transparent text-neutral-800 outline-none focus:outline-none sm:top-1/2 sm:left-full sm:-ml-px sm:flex sm:-translate-y-1/2 dark:text-white"
           >
             <SidebarTabShape />
             <ChevronRight className="relative z-10 h-4 w-4 rotate-180" />
           </button>
         </SheetClose>
 
-        <div className="flex items-center justify-between border-b border-black/10 bg-neutral-900/40 px-4 py-3 sm:hidden dark:border-white/10">
+        <div className="flex items-center justify-between border-b border-black/10 bg-neutral-50 px-4 py-3 sm:hidden dark:border-white/10 dark:bg-neutral-900/40">
           <span className="text-xs font-semibold tracking-wider text-neutral-800 dark:text-white">
             {mobileSection === "create" && "Create Pattern"}
             {mobileSection === "style" && "Style Settings"}
             {mobileSection === "more" && "Share & Export"}
           </span>
-          <SheetClose asChild>
-            <button
-              aria-label="Close"
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 bg-neutral-50 text-neutral-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-white"
-            >
-              <ChevronUp className="h-3.5 w-3.5" />
-            </button>
-          </SheetClose>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <SheetClose asChild>
+              <button
+                aria-label="Close"
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 bg-neutral-50 text-neutral-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-white"
+              >
+                <ChevronUp className="h-3.5 w-3.5" />
+              </button>
+            </SheetClose>
+          </div>
         </div>
 
-        <div className="hidden items-center border-b border-white/15 px-5 py-4 sm:flex">
+        <div className="hidden items-center justify-between border-b border-black/10 px-5 py-4 sm:flex dark:border-white/15">
           <div className="flex items-center gap-3">
             <Image
               src="/logo.svg"
@@ -362,17 +379,18 @@ export const ControlPanel = memo(function ControlPanel({
               className="h-8 w-8"
             />
             <div>
-              <SheetTitle className="text-sm font-semibold tracking-tight text-white">
+              <SheetTitle className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-white">
                 {siteName}
               </SheetTitle>
-              <p className="text-[11px] text-white/65">
+              <p className="text-[11px] text-neutral-500 dark:text-white/65">
                 Modular multiplication art
               </p>
             </div>
           </div>
+          <ThemeToggle />
         </div>
 
-        <div className="flex-1 scrollbar-thin overflow-x-hidden overflow-y-auto">
+        <div className="flex-1 overflow-x-hidden overflow-y-auto">
           <div className="flex flex-col gap-4 p-4 sm:gap-5 sm:p-5">
             <div
               className={cn(
@@ -383,7 +401,7 @@ export const ControlPanel = memo(function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="multiplier"
-                  className="text-xs font-medium text-neutral-700 dark:text-white/70"
+                  className="text-xs font-medium text-neutral-700 dark:text-white/90"
                 >
                   Multiplier (k)
                 </Label>
@@ -421,7 +439,7 @@ export const ControlPanel = memo(function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="point-count"
-                  className="text-xs font-medium text-neutral-700 dark:text-white/70"
+                  className="text-xs font-medium text-neutral-700 dark:text-white/90"
                 >
                   Points (n)
                 </Label>
@@ -452,7 +470,7 @@ export const ControlPanel = memo(function ControlPanel({
             <div className={cn(mobileSection !== "create" && "max-sm:hidden")}>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <button className="flex w-full items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/50 dark:hover:bg-white/[0.06] dark:hover:text-white/80">
+                  <button className="flex w-full items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/75 dark:hover:bg-white/[0.06] dark:hover:text-white/90">
                     <RotateCcw className="h-3 w-3" />
                     Reset to cardioid
                   </button>
@@ -491,7 +509,7 @@ export const ControlPanel = memo(function ControlPanel({
                     "flex flex-1 items-center justify-center gap-2 rounded-lg border py-2 text-xs transition-all",
                     state.isAnimating
                       ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-500 dark:text-cyan-400"
-                      : "border-black/10 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                      : "border-black/10 bg-neutral-50 text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/80 dark:hover:bg-white/[0.06] dark:hover:text-white"
                   )}
                 >
                   {state.isAnimating ? (
@@ -509,7 +527,7 @@ export const ControlPanel = memo(function ControlPanel({
               </div>
               {state.isAnimating && (
                 <div className="animate-in fade-in slide-in-from-top-1 space-y-1.5 duration-200">
-                  <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                  <span className="text-[11px] text-neutral-500 dark:text-white/75">
                     Speed
                   </span>
                   <div className="grid grid-cols-7 gap-1 rounded-lg border border-black/10 bg-neutral-100 p-0.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
@@ -535,7 +553,7 @@ export const ControlPanel = memo(function ControlPanel({
                             "rounded-md py-1 text-center font-mono text-[10px] font-medium transition-all duration-150",
                             isSelected
                               ? "bg-white text-cyan-600 shadow-sm dark:bg-zinc-800 dark:text-cyan-400"
-                              : "text-neutral-500 hover:text-neutral-900 dark:text-white/40 dark:hover:text-white/80"
+                              : "text-neutral-500 hover:text-neutral-900 dark:text-white/70 dark:hover:text-white/85"
                           )}
                         >
                           {label}
@@ -572,32 +590,44 @@ export const ControlPanel = memo(function ControlPanel({
               {showPalette && (
                 <>
                   <div className="grid grid-cols-4 gap-2">
-                    {COLOR_PALETTES.map((palette) => (
-                      <button
-                        key={palette.name}
-                        onClick={() => {
-                          setColorStart(palette.start)
-                          setColorEnd(palette.end)
-                        }}
-                        className={cn(
-                          "group relative h-8 rounded-lg border transition-all",
-                          state.colorStart === palette.start &&
-                            state.colorEnd === palette.end
-                            ? "scale-105 border-neutral-400 dark:border-white/30"
-                            : "border-black/10 hover:border-neutral-400 dark:border-white/[0.06] dark:hover:border-white/20"
-                        )}
-                        style={{
-                          background: `linear-gradient(135deg, ${palette.start}, ${palette.end})`,
-                        }}
-                        title={palette.name}
-                      />
-                    ))}
+                    {COLOR_PALETTES.map((palette) => {
+                      const isThemeFg = palette.start === THEME_FOREGROUND
+                      return (
+                        <button
+                          key={palette.name}
+                          onClick={() => {
+                            if (isThemeFg) {
+                              const hex = resolveForegroundHex()
+                              setColorStart(hex)
+                              setColorEnd(hex)
+                            } else {
+                              setColorStart(palette.start)
+                              setColorEnd(palette.end)
+                            }
+                          }}
+                          className={cn(
+                            "group relative h-8 rounded-lg border transition-all",
+                            !isThemeFg &&
+                              state.colorStart === palette.start &&
+                              state.colorEnd === palette.end
+                              ? "scale-105 border-neutral-400 dark:border-white/30"
+                              : "border-black/10 hover:border-neutral-400 dark:border-white/[0.06] dark:hover:border-white/20"
+                          )}
+                          style={{
+                            background: isThemeFg
+                              ? "var(--foreground)"
+                              : `linear-gradient(135deg, ${palette.start}, ${palette.end})`,
+                          }}
+                          title={palette.name}
+                        />
+                      )
+                    })}
                   </div>
                   <div className="flex gap-3">
                     <div className="flex flex-1 items-center gap-2">
                       <Label
                         htmlFor="color-start"
-                        className="text-[11px] text-neutral-500 dark:text-white/40"
+                        className="text-[11px] text-neutral-500 dark:text-white/70"
                       >
                         Start
                       </Label>
@@ -612,7 +642,7 @@ export const ControlPanel = memo(function ControlPanel({
                     <div className="flex flex-1 items-center gap-2">
                       <Label
                         htmlFor="color-end"
-                        className="text-[11px] text-neutral-500 dark:text-white/40"
+                        className="text-[11px] text-neutral-500 dark:text-white/70"
                       >
                         End
                       </Label>
@@ -641,10 +671,10 @@ export const ControlPanel = memo(function ControlPanel({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                  <span className="text-[11px] text-neutral-500 dark:text-white/75">
                     Opacity
                   </span>
-                  <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40">
+                  <span className="font-mono text-[11px] text-neutral-400 dark:text-white/70">
                     {(state.opacity * 100).toFixed(0)}%
                   </span>
                 </div>
@@ -663,10 +693,10 @@ export const ControlPanel = memo(function ControlPanel({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                  <span className="text-[11px] text-neutral-500 dark:text-white/75">
                     Line Width
                   </span>
-                  <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40">
+                  <span className="font-mono text-[11px] text-neutral-400 dark:text-white/70">
                     {state.lineWidth.toFixed(1)}px
                   </span>
                 </div>
@@ -686,7 +716,7 @@ export const ControlPanel = memo(function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="glow-enabled"
-                  className="flex-1 cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
+                  className="flex-1 cursor-pointer text-[11px] text-neutral-500 dark:text-white/75"
                 >
                   Glow Effect
                 </Label>
@@ -703,10 +733,10 @@ export const ControlPanel = memo(function ControlPanel({
               {state.glowEnabled && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-neutral-500 dark:text-white/50">
+                    <span className="text-[11px] text-neutral-500 dark:text-white/75">
                       Glow Intensity
                     </span>
-                    <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40">
+                    <span className="font-mono text-[11px] text-neutral-400 dark:text-white/70">
                       {state.glowIntensity.toFixed(0)}
                     </span>
                   </div>
@@ -727,7 +757,7 @@ export const ControlPanel = memo(function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-points"
-                  className="flex-1 cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
+                  className="flex-1 cursor-pointer text-[11px] text-neutral-500 dark:text-white/75"
                 >
                   Show Points
                 </Label>
@@ -744,7 +774,7 @@ export const ControlPanel = memo(function ControlPanel({
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="show-circle"
-                  className="flex-1 cursor-pointer text-[11px] text-neutral-500 dark:text-white/50"
+                  className="flex-1 cursor-pointer text-[11px] text-neutral-500 dark:text-white/75"
                 >
                   Show Circle
                 </Label>
@@ -811,14 +841,14 @@ export const ControlPanel = memo(function ControlPanel({
                 <h2 className="text-xs font-medium text-neutral-700 dark:text-white/70">
                   Share Design
                 </h2>
-                <p className="mt-1 text-[11px] text-neutral-500 dark:text-white/40">
+                <p className="mt-1 text-[11px] text-neutral-500 dark:text-white/70">
                   Copy a link to share current pattern settings.
                 </p>
                 <div className="mt-3 space-y-3">
                   <div className="space-y-1.5">
                     <Label
                       htmlFor="share-title-mobile"
-                      className="text-[11px] text-neutral-500 dark:text-white/40"
+                      className="text-[11px] text-neutral-500 dark:text-white/70"
                     >
                       Design Title
                     </Label>
@@ -830,7 +860,7 @@ export const ControlPanel = memo(function ControlPanel({
                       maxLength={MAX_SHARE_TITLE_LENGTH}
                       className="h-9 w-full rounded-md border border-black/10 bg-neutral-50 px-3 text-xs text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-neutral-300 dark:border-white/15 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white/30"
                     />
-                    <p className="text-[10px] text-neutral-500 dark:text-white/35">
+                    <p className="text-[10px] text-neutral-500 dark:text-white/60">
                       {shareTitle.length}/{MAX_SHARE_TITLE_LENGTH}
                     </p>
                   </div>
@@ -874,13 +904,13 @@ export const ControlPanel = memo(function ControlPanel({
 
               <Separator className="bg-black/10 dark:bg-white/[0.06]" />
 
-              <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-white/40">
+              <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-white/70">
                 <span>Created by</span>
                 <a
                   href={authorUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-neutral-700 transition-colors hover:text-cyan-400 dark:text-white/60"
+                  className="font-medium text-neutral-700 transition-colors hover:text-cyan-400 dark:text-white/80"
                 >
                   {authorName}
                 </a>
@@ -892,7 +922,7 @@ export const ControlPanel = memo(function ControlPanel({
         <div className="hidden gap-2 border-t border-black/10 p-4 sm:flex dark:border-white/[0.06]">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] py-2.5 text-xs text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+              <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2.5 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white">
                 <Download className="h-3.5 w-3.5" />
                 Export
                 <ChevronDown className="h-3 w-3" />
@@ -912,7 +942,7 @@ export const ControlPanel = memo(function ControlPanel({
 
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.05] py-2.5 text-xs text-white/80 transition-all hover:bg-white/10 hover:text-white">
+              <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2.5 text-xs text-neutral-600 transition-all hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white">
                 <Share2 className="h-3.5 w-3.5" />
                 Share
               </button>
@@ -934,9 +964,9 @@ export const ControlPanel = memo(function ControlPanel({
                   placeholder={suggestedShareTitle}
                   maxLength={MAX_SHARE_TITLE_LENGTH}
                   autoFocus
-                  className="h-9 w-full rounded-md border border-white/15 bg-white/[0.05] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/30"
+                  className="h-9 w-full rounded-md border border-black/10 bg-neutral-50 px-3 text-sm text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-neutral-300 dark:border-white/15 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white/30"
                 />
-                <p className="mt-1 text-[11px] text-white/40">
+                <p className="mt-1 text-[11px] text-neutral-400 dark:text-white/70">
                   {shareTitle.length}/{MAX_SHARE_TITLE_LENGTH}
                 </p>
               </AlertDialogHeader>
@@ -956,7 +986,7 @@ export const ControlPanel = memo(function ControlPanel({
 
       <nav
         aria-label="Pattern controls"
-        className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-1/2 z-[70] grid h-16 w-48 -translate-x-1/2 grid-cols-3 rounded-full border border-white/15 bg-zinc-900/90 p-1 shadow-2xl shadow-black/50 backdrop-blur-xl sm:hidden"
+        className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-1/2 z-[70] grid h-16 w-48 -translate-x-1/2 grid-cols-3 rounded-full border border-black/10 bg-white/90 p-1 shadow-2xl shadow-neutral-200/50 backdrop-blur-xl sm:hidden dark:border-white/15 dark:bg-zinc-900/90 dark:shadow-black/50"
       >
         {(
           [
@@ -974,8 +1004,10 @@ export const ControlPanel = memo(function ControlPanel({
               aria-pressed={active}
               onClick={() => openMobileSection(section)}
               className={cn(
-                "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-full py-2.5 text-[9px] text-white/50 transition-colors",
-                active && "bg-white/10 text-cyan-400"
+                "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-full py-2.5 text-[9px] text-neutral-500 transition-colors dark:text-white/50",
+                active
+                  ? "bg-neutral-100 text-cyan-600 dark:bg-white/10 dark:text-cyan-400"
+                  : "hover:text-neutral-900 dark:hover:text-white"
               )}
             >
               <Icon className="h-3.5 w-3.5" />

@@ -24,3 +24,9 @@ Object.defineProperty(globalThis, "ResizeObserver", {
   writable: true,
   value: ResizeObserverMock,
 })
+
+vi.mock("@/providers/theme-provider", () => ({
+  useThemeTransition: () => ({
+    toggleTheme: vi.fn(),
+  }),
+}))

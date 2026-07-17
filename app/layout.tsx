@@ -116,17 +116,15 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn(
-        "dark antialiased",
-        fontMono.variable,
-        "font-sans",
-        spaceGrotesk.variable
-      )}
-    >
-      <body>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={cn(
+          "antialiased",
+          fontMono.variable,
+          "font-sans",
+          spaceGrotesk.variable
+        )}
+      >
         <Providers>{children}</Providers>
       </body>
     </html>

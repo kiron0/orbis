@@ -6,6 +6,8 @@ import dynamic from "next/dynamic"
 import { Toaster } from "@/components/ui/sonner"
 import { PageGuard } from "@/components/page-guard"
 
+import { ThemeProvider } from "./theme-provider"
+
 const Analytics = dynamic(
   () =>
     import("@vercel/analytics/next").then((mod) => ({
@@ -18,11 +20,15 @@ const Analytics = dynamic(
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="dark"
+      disableTransitionOnChange
+    >
       <PageGuard />
       <main>{children}</main>
       <Toaster />
       <Analytics />
-    </>
+    </ThemeProvider>
   )
 }

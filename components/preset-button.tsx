@@ -100,12 +100,12 @@ export const PresetButton = memo(function PresetButton({
         "group relative flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-all duration-200",
         isActive
           ? "border-cyan-500/50 bg-cyan-500/10 shadow-[0_0_15px_rgba(6,182,212,0.15)]"
-          : "border-white/5 bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.05]"
+          : "border-black/10 bg-neutral-50 hover:border-black/20 hover:bg-neutral-100 dark:border-white/5 dark:bg-white/[0.02] dark:hover:border-white/15 dark:hover:bg-white/[0.05]"
       )}
     >
       <div className="relative h-12 w-12 shrink-0">
         {!isPainted && (
-          <Skeleton className="absolute inset-0 rounded-lg bg-white/[0.06]" />
+          <Skeleton className="absolute inset-0 rounded-lg bg-neutral-200/50 dark:bg-white/[0.06]" />
         )}
         <canvas
           ref={canvasRef}
@@ -116,7 +116,7 @@ export const PresetButton = memo(function PresetButton({
           style={{ width: 48, height: 48 }}
         />
       </div>
-      <span className="text-[10px] font-medium text-white/60 group-hover:text-white/80">
+      <span className="text-[10px] font-medium text-neutral-500 group-hover:text-neutral-700 dark:text-white/80 dark:group-hover:text-white/95">
         {preset.name}
       </span>
     </button>

@@ -135,43 +135,48 @@
   }
 }
 
+@keyframes theme-veil-expand {
+  0% {
+    clip-path: circle(0px at var(--veil-center));
+    opacity: 1;
+  }
+  70% {
+    clip-path: circle(var(--veil-radius) at var(--veil-center));
+    opacity: 1;
+  }
+  100% {
+    clip-path: circle(var(--veil-radius) at var(--veil-center));
+    opacity: 0;
+  }
+}
+
 @layer utilities {
-  .scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255 255 255 / 0.28) transparent;
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    @apply m-0;
   }
 
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 4px;
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
   }
 
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
+  ::-webkit-scrollbar {
+    @apply w-1.5;
   }
 
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.28);
-    border-radius: 4px;
+  ::-webkit-scrollbar-track {
+    @apply bg-background rounded-lg;
   }
 
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.42);
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary/50 rounded-lg;
   }
 
-  .orbis-sidebar .dark\:text-white\/40 {
-    color: rgb(255 255 255 / 0.68) !important;
-  }
-
-  .orbis-sidebar .dark\:text-white\/50 {
-    color: rgb(255 255 255 / 0.74) !important;
-  }
-
-  .orbis-sidebar :is(.dark\:text-white\/60, .text-white\/60) {
-    color: rgb(255 255 255 / 0.82) !important;
-  }
-
-  .orbis-sidebar .dark\:text-white\/70 {
-    color: rgb(255 255 255 / 0.9) !important;
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-primary/70;
   }
 
   @media (max-width: 639px) {
@@ -181,8 +186,7 @@
       height: 30svh !important;
       max-width: none !important;
       border-right: 0 !important;
-      border-top: 1px solid rgb(255 255 255 / 0.25) !important;
-      border: 1px solid rgb(255 255 255 / 0.2) !important;
+      border: 1px solid var(--border) !important;
       border-radius: 1.25rem;
     }
 
@@ -204,7 +208,7 @@
   input[type="color"]::-webkit-color-swatch-wrapper {
     padding: 2px;
   }
-  
+
   input[type="color"]::-webkit-color-swatch {
     border: none;
     border-radius: 4px;
