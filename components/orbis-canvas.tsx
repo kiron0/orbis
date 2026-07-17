@@ -163,6 +163,10 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       const canvas = canvasRef.current
       if (!canvas) return
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const prev = sizeRef.current
+      if (prev.width === width && prev.height === height && prev.dpr === dpr) {
+        return
+      }
       canvas.width = width * dpr
       canvas.height = height * dpr
       canvas.style.width = `${width}px`
@@ -361,7 +365,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
         animId = requestAnimationFrame(tick)
 
-        if (now - lastSync > 16) {
+        if (now - lastSync > 250) {
           lastSync = now
           onKChangeRef.current?.(animKRef.current)
         }
@@ -383,7 +387,11 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         if (!entry) return
         const { width, height } = entry.contentRect
         handleResize(width, height)
-        scheduleFrame()
+        if (stateRef.current.isAnimating) {
+          drawFrame()
+        } else {
+          scheduleFrame()
+        }
       })
       observer.observe(container)
 
@@ -392,7 +400,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       scheduleFrame()
 
       return () => observer.disconnect()
-    }, [handleResize, scheduleFrame])
+    }, [handleResize, scheduleFrame, drawFrame])
 
     useEffect(() => {
       return () => {
