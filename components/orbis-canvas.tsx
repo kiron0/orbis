@@ -68,10 +68,17 @@ interface TargetPoints {
 
 function parseHex(hex: string): [number, number, number] {
   const h = hex.replace("#", "")
+  if (h.length === 3) {
+    return [
+      parseInt(h[0] + h[0], 16) || 0,
+      parseInt(h[1] + h[1], 16) || 0,
+      parseInt(h[2] + h[2], 16) || 0,
+    ]
+  }
   return [
-    parseInt(h.slice(0, 2), 16),
-    parseInt(h.slice(2, 4), 16),
-    parseInt(h.slice(4, 6), 16),
+    parseInt(h.slice(0, 2), 16) || 0,
+    parseInt(h.slice(2, 4), 16) || 0,
+    parseInt(h.slice(4, 6), 16) || 0,
   ]
 }
 

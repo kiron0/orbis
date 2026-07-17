@@ -15,6 +15,7 @@ import {
   Plus,
   RotateCcw,
   Share2,
+  Shuffle,
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react"
@@ -80,18 +81,11 @@ interface ControlPanelProps {
   onExport: (format: "png" | "svg") => void
 }
 
-function resolveForegroundHex(): string {
-  if (typeof window === "undefined") return "#000000"
-  const raw = getComputedStyle(document.documentElement)
-    .getPropertyValue("--foreground")
-    .trim()
-  const ctx = document.createElement("canvas").getContext("2d")
-  if (!ctx) return "#000000"
-  ctx.fillStyle = raw
-  return ctx.fillStyle
+function randomHex(): string {
+  return `#${Math.floor(Math.random() * 0xffffff)
+    .toString(16)
+    .padStart(6, "0")}`
 }
-
-const THEME_FOREGROUND = "__theme_fg__"
 
 const COLOR_PALETTES = [
   { start: "#4f46e5", end: "#f43f5e", name: "Midnight Neon" },
@@ -109,7 +103,6 @@ const COLOR_PALETTES = [
   { start: "#6b21a8", end: "#db2777", name: "Royal Plum" },
   { start: "#c084fc", end: "#fbcfe8", name: "Aura Quartz" },
   { start: "#94a3b8", end: "#e2e8f0", name: "Platinum" },
-  { start: THEME_FOREGROUND, end: THEME_FOREGROUND, name: "Foreground" },
 ]
 
 const SIDEBAR_TAB_PATH =
@@ -590,38 +583,36 @@ export const ControlPanel = memo(function ControlPanel({
               {showPalette && (
                 <>
                   <div className="grid grid-cols-4 gap-2">
-                    {COLOR_PALETTES.map((palette) => {
-                      const isThemeFg = palette.start === THEME_FOREGROUND
-                      return (
-                        <button
-                          key={palette.name}
-                          onClick={() => {
-                            if (isThemeFg) {
-                              const hex = resolveForegroundHex()
-                              setColorStart(hex)
-                              setColorEnd(hex)
-                            } else {
-                              setColorStart(palette.start)
-                              setColorEnd(palette.end)
-                            }
-                          }}
-                          className={cn(
-                            "group relative h-8 rounded-lg border transition-all",
-                            !isThemeFg &&
-                              state.colorStart === palette.start &&
-                              state.colorEnd === palette.end
-                              ? "scale-105 border-neutral-400 dark:border-white/30"
-                              : "border-black/10 hover:border-neutral-400 dark:border-white/[0.06] dark:hover:border-white/20"
-                          )}
-                          style={{
-                            background: isThemeFg
-                              ? "var(--foreground)"
-                              : `linear-gradient(135deg, ${palette.start}, ${palette.end})`,
-                          }}
-                          title={palette.name}
-                        />
-                      )
-                    })}
+                    {COLOR_PALETTES.map((palette) => (
+                      <button
+                        key={palette.name}
+                        onClick={() => {
+                          setColorStart(palette.start)
+                          setColorEnd(palette.end)
+                        }}
+                        className={cn(
+                          "group relative h-8 rounded-lg border transition-all",
+                          state.colorStart === palette.start &&
+                            state.colorEnd === palette.end
+                            ? "scale-105 border-neutral-400 dark:border-white/30"
+                            : "border-black/10 hover:border-neutral-400 dark:border-white/[0.06] dark:hover:border-white/20"
+                        )}
+                        style={{
+                          background: `linear-gradient(135deg, ${palette.start}, ${palette.end})`,
+                        }}
+                        title={palette.name}
+                      />
+                    ))}
+                    <button
+                      onClick={() => {
+                        setColorStart(randomHex())
+                        setColorEnd(randomHex())
+                      }}
+                      className="group relative flex h-8 items-center justify-center rounded-lg border border-dashed border-black/15 transition-all hover:border-neutral-400 dark:border-white/10 dark:hover:border-white/25"
+                      title="Random"
+                    >
+                      <Shuffle className="h-3.5 w-3.5 text-neutral-400 transition-colors group-hover:text-neutral-600 dark:text-white/40 dark:group-hover:text-white/70" />
+                    </button>
                   </div>
                   <div className="flex gap-3">
                     <div className="flex flex-1 items-center gap-2">
