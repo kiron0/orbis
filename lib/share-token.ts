@@ -4,17 +4,6 @@ import { sharedStateSchema, shareTitleSchema, type SharedState } from "./share"
 
 const MAX_TOKEN_LENGTH = 4_096
 
-// Binary layout (16 bytes fixed):
-// [0..3]   k          float32 LE
-// [4..5]   n          uint16  LE
-// [6..8]   colorStart RGB (3 bytes)
-// [9..11]  colorEnd   RGB (3 bytes)
-// [12]     opacity    uint8 (value * 255)
-// [13]     lineWidth  uint8 (value * 50)
-// [14]     glowIntensity uint8
-// [15]     flags      uint8 bitfield: bit0=glowEnabled, bit1=showPoints, bit2=showCircle
-// [16..]   title      UTF-8
-
 const FIXED_SIZE = 16
 const TOKEN_VERSION = 1
 
@@ -185,7 +174,6 @@ export async function createShareToken(
     plaintext as Uint8Array<ArrayBuffer>
   )
 
-  // Format: version(1) + iv(12) + ciphertext(includes 16-byte auth tag)
   const output = new Uint8Array(1 + iv.length + ciphertext.byteLength)
   output[0] = TOKEN_VERSION
   output.set(iv, 1)
@@ -194,7 +182,6 @@ export async function createShareToken(
   return base64urlEncode(output)
 }
 
-// Legacy fallback: decode old base64-only tokens (unsigned, pre-encryption)
 function decodeLegacyToken(token: string): SharedPattern | null {
   try {
     const decoded = JSON.parse(new TextDecoder().decode(base64urlDecode(token)))
@@ -214,9 +201,8 @@ export async function verifyShareToken(
 
     const raw = base64urlDecode(token)
 
-    // Version check: encrypted tokens start with version byte
     if (raw.length > 0 && raw[0] === TOKEN_VERSION) {
-      if (raw.length < 1 + 12 + 16) return null // version + iv + min auth tag
+      if (raw.length < 1 + 12 + 16) return null
 
       const secret = getSecret()
       const iv = raw.slice(1, 13)
@@ -232,7 +218,6 @@ export async function verifyShareToken(
       return decodeState(new Uint8Array(plaintext))
     }
 
-    // Legacy: try old format (base64 JSON with optional HMAC signature)
     const dotIndex = token.lastIndexOf(".")
     if (dotIndex >= 1) {
       const encodedPayload = token.slice(0, dotIndex)

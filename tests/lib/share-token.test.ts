@@ -34,14 +34,12 @@ describe("share token", () => {
     expect(result!.state.glowIntensity).toBe(state.glowIntensity)
     expect(result!.state.showPoints).toBe(state.showPoints)
     expect(result!.state.showCircle).toBe(state.showCircle)
-    // uint8 quantization: check within tolerance
     expect(result!.state.opacity).toBeCloseTo(state.opacity, 1)
     expect(result!.state.lineWidth).toBeCloseTo(state.lineWidth, 1)
   })
 
   test("token is encrypted (not readable as JSON)", async () => {
     const token = await createShareToken(state, "My design")
-    // Old format was base64 JSON. New format should NOT decode to JSON
     let decoded: string
     try {
       const padded = token.replace(/-/g, "+").replace(/_/g, "/")
@@ -50,13 +48,11 @@ describe("share token", () => {
       decoded = ""
     }
     expect(() => JSON.parse(decoded)).toThrow()
-    // Should not contain dot separator like old HMAC format
     expect(token).not.toContain(".")
   })
 
   test("token is shorter than old JSON format", async () => {
     const token = await createShareToken(state, "My design")
-    // Old format was ~250+ chars. New binary+AES should be much shorter
     expect(token.length).toBeLessThan(120)
   })
 
@@ -105,7 +101,6 @@ describe("share token", () => {
     const token1 = await createShareToken(state, "My design")
     const token2 = await createShareToken(state, "My design")
     expect(token1).not.toBe(token2)
-    // Both should still verify
     expect(await verifyShareToken(token1)).not.toBeNull()
     expect(await verifyShareToken(token2)).not.toBeNull()
   })
@@ -125,7 +120,6 @@ describe("share token", () => {
   })
 
   test("handles legacy unsigned JSON token", async () => {
-    // Simulate old format: base64url(JSON)
     const payload = JSON.stringify({ title: "Old design", state })
     let binary = ""
     const bytes = new TextEncoder().encode(payload)
