@@ -120,82 +120,93 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+
   html {
     @apply font-sans;
   }
 }
 
-.scrollbar-thin {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255 255 255 / 0.28) transparent;
-}
-.scrollbar-thin::-webkit-scrollbar {
-  width: 4px;
-}
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: transparent;
-}
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.28);
-  border-radius: 4px;
-}
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.42);
-}
-
-.orbis-sidebar .dark\:text-white\/40 {
-  color: rgb(255 255 255 / 0.68) !important;
-}
-
-.orbis-sidebar .dark\:text-white\/50 {
-  color: rgb(255 255 255 / 0.74) !important;
-}
-
-.orbis-sidebar :is(.dark\:text-white\/60, .text-white\/60) {
-  color: rgb(255 255 255 / 0.82) !important;
-}
-
-.orbis-sidebar .dark\:text-white\/70 {
-  color: rgb(255 255 255 / 0.9) !important;
-}
-
-@media (max-width: 639px) {
-  .orbis-sidebar {
-    inset: auto 0.5rem calc(max(0.5rem, env(safe-area-inset-bottom)) + 4.5rem) !important;
-    width: calc(100% - 1rem) !important;
-    height: 30svh !important;
-    max-width: none !important;
-    border-right: 0 !important;
-    border-top: 1px solid rgb(255 255 255 / 0.25) !important;
-    border: 1px solid rgb(255 255 255 / 0.2) !important;
-    border-radius: 1.25rem;
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255 255 255 / 0.28) transparent;
   }
 
-  .orbis-sidebar[data-state="open"] {
-    animation-name: slide-in-from-bottom, fade-in !important;
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
   }
 
-  .orbis-sidebar[data-state="closed"] {
-    animation: none !important;
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
   }
-}
 
-input[type="color"] {
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 0;
-}
-input[type="color"]::-webkit-color-swatch-wrapper {
-  padding: 2px;
-}
-input[type="color"]::-webkit-color-swatch {
-  border: none;
-  border-radius: 4px;
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.28);
+    border-radius: 4px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.42);
+  }
+
+  .orbis-sidebar .dark\:text-white\/40 {
+    color: rgb(255 255 255 / 0.68) !important;
+  }
+
+  .orbis-sidebar .dark\:text-white\/50 {
+    color: rgb(255 255 255 / 0.74) !important;
+  }
+
+  .orbis-sidebar :is(.dark\:text-white\/60, .text-white\/60) {
+    color: rgb(255 255 255 / 0.82) !important;
+  }
+
+  .orbis-sidebar .dark\:text-white\/70 {
+    color: rgb(255 255 255 / 0.9) !important;
+  }
+
+  @media (max-width: 639px) {
+    .orbis-sidebar {
+      inset: auto 0.5rem calc(max(0.5rem, env(safe-area-inset-bottom)) + 4.5rem) !important;
+      width: calc(100% - 1rem) !important;
+      height: 30svh !important;
+      max-width: none !important;
+      border-right: 0 !important;
+      border-top: 1px solid rgb(255 255 255 / 0.25) !important;
+      border: 1px solid rgb(255 255 255 / 0.2) !important;
+      border-radius: 1.25rem;
+    }
+
+    .orbis-sidebar[data-state="open"] {
+      animation-name: slide-in-from-bottom, fade-in !important;
+    }
+
+    .orbis-sidebar[data-state="closed"] {
+      animation: none !important;
+    }
+  }
+
+  input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    padding: 0;
+  }
+
+  input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 2px;
+  }
+  
+  input[type="color"]::-webkit-color-swatch {
+    border: none;
+    border-radius: 4px;
+  }
 }
