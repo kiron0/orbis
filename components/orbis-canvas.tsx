@@ -350,7 +350,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     useEffect(() => {
       if (!state.isAnimating) return
 
-      animKRef.current = stateRef.current.k
       let lastTime = performance.now()
       let lastSync = lastTime
       let animId: number
