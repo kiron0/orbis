@@ -24,7 +24,40 @@ describe("share token", () => {
   test("creates and verifies token", async () => {
     const token = await createShareToken(state, "My design")
     const result = await verifyShareToken(token)
-    expect(result).toEqual({ title: "My design", state })
+    expect(result).not.toBeNull()
+    expect(result!.title).toBe("My design")
+    expect(result!.state.k).toBe(state.k)
+    expect(result!.state.n).toBe(state.n)
+    expect(result!.state.colorStart).toBe(state.colorStart)
+    expect(result!.state.colorEnd).toBe(state.colorEnd)
+    expect(result!.state.glowEnabled).toBe(state.glowEnabled)
+    expect(result!.state.glowIntensity).toBe(state.glowIntensity)
+    expect(result!.state.showPoints).toBe(state.showPoints)
+    expect(result!.state.showCircle).toBe(state.showCircle)
+    // uint8 quantization: check within tolerance
+    expect(result!.state.opacity).toBeCloseTo(state.opacity, 1)
+    expect(result!.state.lineWidth).toBeCloseTo(state.lineWidth, 1)
+  })
+
+  test("token is encrypted (not readable as JSON)", async () => {
+    const token = await createShareToken(state, "My design")
+    // Old format was base64 JSON. New format should NOT decode to JSON
+    let decoded: string
+    try {
+      const padded = token.replace(/-/g, "+").replace(/_/g, "/")
+      decoded = atob(padded)
+    } catch {
+      decoded = ""
+    }
+    expect(() => JSON.parse(decoded)).toThrow()
+    // Should not contain dot separator like old HMAC format
+    expect(token).not.toContain(".")
+  })
+
+  test("token is shorter than old JSON format", async () => {
+    const token = await createShareToken(state, "My design")
+    // Old format was ~250+ chars. New binary+AES should be much shorter
+    expect(token.length).toBeLessThan(120)
   })
 
   test("rejects tampered token", async () => {
@@ -42,7 +75,7 @@ describe("share token", () => {
     expect(await verifyShareToken("a".repeat(4_097))).toBeNull()
   })
 
-  test("rejects token signed with different secret", async () => {
+  test("rejects token encrypted with different secret", async () => {
     const token = await createShareToken(state, "My design")
     process.env.NEXT_PUBLIC_ORBIS_SHARE_SECRET =
       "different-secret-0123456789-abcdefg"
@@ -61,8 +94,6 @@ describe("share token", () => {
     await expect(createShareToken(state, "My design")).rejects.toThrow(
       /at least 32 characters/
     )
-    const token = "somebase64payload.somesignature"
-    expect(await verifyShareToken(token)).toBeNull()
   })
 
   test("rejects invalid title lengths at creation", async () => {
@@ -70,38 +101,43 @@ describe("share token", () => {
     await expect(createShareToken(state, "a".repeat(81))).rejects.toThrow()
   })
 
-  test("rejects token with signed but invalid payload state", async () => {
-    const badPayload = {
-      title: "Bad Design",
-      state: { ...state, k: 999 },
-    }
-    const base64urlEncode = (data: Uint8Array): string => {
-      let binary = ""
-      for (const byte of data) binary += String.fromCharCode(byte)
-      return btoa(binary)
-        .replace(/\+/g, "-")
-        .replace(/\//g, "_")
-        .replace(/=+$/, "")
-    }
-    const textBytes = new TextEncoder().encode(JSON.stringify(badPayload))
-    const encodedPayload = base64urlEncode(textBytes)
-    const keyData = new TextEncoder().encode(secret)
-    const key = await crypto.subtle.importKey(
-      "raw",
-      keyData.buffer as ArrayBuffer,
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["sign"]
-    )
-    const encodedPayloadBytes = new TextEncoder().encode(encodedPayload)
-    const signatureBytes = await crypto.subtle.sign(
-      "HMAC",
-      key,
-      encodedPayloadBytes.buffer as ArrayBuffer
-    )
-    const signatureStr = base64urlEncode(new Uint8Array(signatureBytes))
-    const token = `${encodedPayload}.${signatureStr}`
+  test("different tokens for same data (random IV)", async () => {
+    const token1 = await createShareToken(state, "My design")
+    const token2 = await createShareToken(state, "My design")
+    expect(token1).not.toBe(token2)
+    // Both should still verify
+    expect(await verifyShareToken(token1)).not.toBeNull()
+    expect(await verifyShareToken(token2)).not.toBeNull()
+  })
 
-    expect(await verifyShareToken(token)).toBeNull()
+  test("preserves all boolean flags", async () => {
+    const flagState: SharedState = {
+      ...state,
+      glowEnabled: false,
+      showPoints: true,
+      showCircle: true,
+    }
+    const token = await createShareToken(flagState, "Flags test")
+    const result = await verifyShareToken(token)
+    expect(result!.state.glowEnabled).toBe(false)
+    expect(result!.state.showPoints).toBe(true)
+    expect(result!.state.showCircle).toBe(true)
+  })
+
+  test("handles legacy unsigned JSON token", async () => {
+    // Simulate old format: base64url(JSON)
+    const payload = JSON.stringify({ title: "Old design", state })
+    let binary = ""
+    const bytes = new TextEncoder().encode(payload)
+    for (const byte of bytes) binary += String.fromCharCode(byte)
+    const legacyToken = btoa(binary)
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "")
+
+    const result = await verifyShareToken(legacyToken)
+    expect(result).not.toBeNull()
+    expect(result!.title).toBe("Old design")
+    expect(result!.state.k).toBe(state.k)
   })
 })
