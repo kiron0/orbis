@@ -711,7 +711,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
               href={authorUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-primary"
+              className="hover:text-primary transition-colors"
             >
               {authorName}
             </a>

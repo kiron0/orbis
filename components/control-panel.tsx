@@ -110,11 +110,20 @@ const SIDEBAR_TAB_PATH =
 
 type MobileSection = "create" | "style" | "more"
 
-function SidebarTabShape() {
+interface SidebarTabShapeProps {
+  className?: string
+  style?: React.CSSProperties
+}
+
+function SidebarTabShape({ className, style }: SidebarTabShapeProps) {
   return (
     <svg
       aria-hidden="true"
-      className="fill-background pointer-events-none absolute inset-0 h-full w-full stroke-black/10 dark:stroke-white/25"
+      className={cn(
+        "fill-background pointer-events-none absolute inset-0 h-full w-full stroke-black/10 dark:stroke-white/25",
+        className
+      )}
+      style={style}
       viewBox="0 0 29 81"
     >
       <path d={`${SIDEBAR_TAB_PATH} Z`} stroke="none" />
@@ -312,12 +321,17 @@ export const ControlPanel = memo(function ControlPanel({
           id="panel-toggle"
           aria-label="Open controls"
           className={cn(
-            "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-[60] flex h-12 -translate-x-1/2 items-center justify-center gap-2 rounded-full border border-white/20 bg-zinc-900/90 px-5 text-xs font-medium text-white shadow-xl shadow-black/40 backdrop-blur-xl outline-none focus:outline-none sm:top-1/2 sm:bottom-auto sm:left-0 sm:h-[81px] sm:w-[29px] sm:-translate-x-0 sm:-translate-y-1/2 sm:gap-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:text-neutral-800 sm:shadow-none sm:backdrop-blur-none dark:sm:text-white",
+            "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-[60] flex h-12 -translate-x-1/2 items-center justify-center gap-2 rounded-full border border-white/20 bg-zinc-900/90 px-5 text-xs font-medium text-white shadow-xl shadow-black/40 backdrop-blur-xl outline-none focus:outline-none sm:top-1/2 sm:bottom-auto sm:left-0 sm:h-[81px] sm:w-[29px] sm:-translate-x-0 sm:-translate-y-1/2 sm:gap-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:text-neutral-800 sm:shadow-none sm:drop-shadow-md sm:backdrop-blur-none dark:sm:text-white",
             open ? "pointer-events-none opacity-0" : "opacity-100"
           )}
         >
           <span className="hidden sm:block">
-            <SidebarTabShape />
+            <SidebarTabShape
+              className="fill-background/90 backdrop-blur-md"
+              style={{
+                clipPath: `path("${SIDEBAR_TAB_PATH} Z")`,
+              }}
+            />
           </span>
           <SlidersHorizontal className="h-4 w-4 sm:hidden" />
           <span className="sm:hidden">Controls</span>
