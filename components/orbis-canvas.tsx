@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react"
-import { Minus, Plus, RotateCcw } from "lucide-react"
+import { RotateCcw } from "lucide-react"
 
 import { formatMultiplier } from "@/lib/format"
 import { authorName, authorUrl } from "@/lib/site"
@@ -533,12 +533,80 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     useEffect(() => {
       const canvas = canvasRef.current
       if (!canvas) return
+
       const handleWheel = (e: WheelEvent) => {
         e.preventDefault()
+        const tf = transformRef.current
+        const zoomFactor = e.ctrlKey ? 0.01 : 0.001
+        const delta = -e.deltaY * zoomFactor
+        const newScale = Math.max(0.1, Math.min(20, tf.scale * (1 + delta)))
+
+        const rect = canvas.getBoundingClientRect()
+        const mouseX = e.clientX - rect.left
+        const mouseY = e.clientY - rect.top
+        const { width, height } = sizeRef.current
+        const drawingArea = getDrawingArea(
+          width,
+          height,
+          sidebarOpenRef.current
+        )
+        const cx = drawingArea.centerX
+        const cy = drawingArea.centerY
+
+        const localX = mouseX - cx
+        const localY = mouseY - cy
+        const canvasX = (localX - tf.x) / tf.scale
+        const canvasY = (localY - tf.y) / tf.scale
+
+        const nextX = localX - canvasX * newScale
+        const nextY = localY - canvasY * newScale
+
+        transformRef.current = { x: nextX, y: nextY, scale: newScale }
+        setShowReset(newScale !== 1 || nextX !== 0 || nextY !== 0)
+        scheduleFrame()
       }
+
+      const handleGestureStart = (e: Event) => {
+        e.preventDefault()
+        initialScale.current = transformRef.current.scale
+      }
+
+      const handleGestureChange = (e: Event) => {
+        e.preventDefault()
+        const ge = e as unknown as { scale: number }
+        const newScale = Math.max(
+          0.1,
+          Math.min(20, initialScale.current * ge.scale)
+        )
+        const tf = transformRef.current
+        transformRef.current = { ...tf, scale: newScale }
+        setShowReset(newScale !== 1 || tf.x !== 0 || tf.y !== 0)
+        scheduleFrame()
+      }
+
       canvas.addEventListener("wheel", handleWheel, { passive: false })
-      return () => canvas.removeEventListener("wheel", handleWheel)
-    }, [])
+      canvas.addEventListener(
+        "gesturestart",
+        handleGestureStart as EventListener,
+        { passive: false }
+      )
+      canvas.addEventListener(
+        "gesturechange",
+        handleGestureChange as EventListener,
+        { passive: false }
+      )
+      return () => {
+        canvas.removeEventListener("wheel", handleWheel)
+        canvas.removeEventListener(
+          "gesturestart",
+          handleGestureStart as EventListener
+        )
+        canvas.removeEventListener(
+          "gesturechange",
+          handleGestureChange as EventListener
+        )
+      }
+    }, [scheduleFrame])
 
     const handlePointerDown = useCallback((e: React.PointerEvent) => {
       if (activePointers.current.some((p) => p.id === e.pointerId)) return
@@ -665,21 +733,40 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     }, [])
 
     const resetView = useCallback(() => {
-      transformRef.current = { x: 0, y: 0, scale: 1 }
-      setShowReset(false)
-      scheduleFrame()
-    }, [scheduleFrame])
+      const tf = transformRef.current
+      const startX = tf.x
+      const startY = tf.y
+      const startScale = tf.scale
+      const duration = 300
+      const startTime = performance.now()
 
-    const zoomBy = useCallback(
-      (factor: number) => {
-        const tf = transformRef.current
-        const scale = Math.max(0.1, Math.min(20, tf.scale * factor))
-        transformRef.current = { ...tf, scale }
-        setShowReset(scale !== 1 || tf.x !== 0 || tf.y !== 0)
-        scheduleFrame()
-      },
-      [scheduleFrame]
-    )
+      function animateReset(now: number) {
+        const elapsed = now - startTime
+        const t = Math.min(1, elapsed / duration)
+        const ease = 1 - Math.pow(1 - t, 3)
+
+        transformRef.current = {
+          x: startX * (1 - ease),
+          y: startY * (1 - ease),
+          scale: startScale + (1 - startScale) * ease,
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(animateReset)
+        } else {
+          transformRef.current = { x: 0, y: 0, scale: 1 }
+          setShowReset(false)
+        }
+
+        if (stateRef.current.isAnimating) {
+          drawFrame()
+        } else {
+          drawFrame()
+        }
+      }
+
+      requestAnimationFrame(animateReset)
+    }, [drawFrame])
 
     return (
       <div
@@ -716,25 +803,6 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
               {authorName}
             </a>
           </div>
-        </div>
-
-        <div className="absolute top-4 right-4 hidden overflow-hidden rounded-lg border border-black/10 bg-white/90 text-neutral-800 shadow-md backdrop-blur-md sm:flex dark:border-white/25 dark:bg-zinc-800/90 dark:text-white">
-          <button
-            type="button"
-            onClick={() => zoomBy(1 / 1.2)}
-            aria-label="Zoom out"
-            className="p-1.5 transition-colors hover:bg-neutral-100 dark:hover:bg-zinc-700"
-          >
-            <Minus className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => zoomBy(1.2)}
-            aria-label="Zoom in"
-            className="border-l border-black/10 p-1.5 transition-colors hover:bg-neutral-100 dark:border-white/20 dark:hover:bg-zinc-700"
-          >
-            <Plus className="h-4 w-4" />
-          </button>
         </div>
 
         {showReset && (

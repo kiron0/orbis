@@ -20,10 +20,7 @@ function OrbisSkeleton() {
       aria-label="Loading pattern"
     >
       <Skeleton className="aspect-square w-[min(70vw,70vh)] rounded-full bg-neutral-200/50 dark:bg-white/[0.06]" />
-      <div className="absolute top-4 right-4 flex gap-px overflow-hidden rounded-lg border border-black/5 bg-neutral-100/50 p-px dark:border-white/10 dark:bg-white/[0.03]">
-        <Skeleton className="h-7 w-7 bg-neutral-200/80 dark:bg-white/[0.08]" />
-        <Skeleton className="h-7 w-7 bg-neutral-200/80 dark:bg-white/[0.08]" />
-      </div>
+
       <div className="absolute bottom-4 left-4 space-y-2">
         <Skeleton className="h-3 w-28 bg-neutral-200/60 dark:bg-white/[0.07]" />
         <Skeleton className="h-3 w-36 bg-neutral-200/40 dark:bg-white/[0.05]" />
