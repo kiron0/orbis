@@ -698,7 +698,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
         <div
           className={cn(
-            "absolute bottom-4 left-4 flex-col items-start gap-2 text-xs text-neutral-500/60 dark:text-white/30",
+            "absolute bottom-4 left-4 flex-col items-start gap-2 rounded-lg border border-black/10 bg-white/80 p-2.5 text-xs text-neutral-800 shadow-md backdrop-blur-md dark:border-white/20 dark:bg-zinc-900/80 dark:text-white/90",
             isPreview ? "flex" : "hidden sm:flex"
           )}
         >
@@ -711,14 +711,14 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
               href={authorUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-cyan-400"
+              className="transition-colors hover:text-primary"
             >
               {authorName}
             </a>
           </div>
         </div>
 
-        <div className="absolute top-4 right-4 hidden overflow-hidden rounded-lg border border-black/10 bg-white/90 text-neutral-800 shadow-lg backdrop-blur-md sm:flex dark:border-white/25 dark:bg-zinc-800/90 dark:text-white">
+        <div className="absolute top-4 right-4 hidden overflow-hidden rounded-lg border border-black/10 bg-white/90 text-neutral-800 shadow-md backdrop-blur-md sm:flex dark:border-white/25 dark:bg-zinc-800/90 dark:text-white">
           <button
             type="button"
             onClick={() => zoomBy(1 / 1.2)}
@@ -738,21 +738,15 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         </div>
 
         {showReset && (
-          <>
-            <button
-              onClick={resetView}
-              className="absolute right-4 bottom-4 hidden rounded-lg border border-black/10 bg-white/90 px-3 py-1.5 font-mono text-xs text-neutral-800 backdrop-blur-md transition-colors hover:bg-neutral-100 sm:block dark:border-white/25 dark:bg-zinc-800/90 dark:text-white/90 dark:hover:bg-zinc-700"
-            >
-              Reset View
-            </button>
+          <div className="absolute right-4 bottom-4">
             <button
               onClick={resetView}
               aria-label="Reset view"
-              className="absolute top-4 right-4 rounded-lg border border-black/10 bg-white/90 p-2 text-neutral-800 backdrop-blur-md transition-colors hover:bg-neutral-100 sm:hidden dark:border-white/25 dark:bg-zinc-800/90 dark:text-white/90 dark:hover:bg-zinc-700"
+              className="rounded-lg border border-black/10 bg-white/90 p-2 text-neutral-800 shadow-md backdrop-blur-md transition-colors hover:bg-neutral-100 dark:border-white/25 dark:bg-zinc-800/90 dark:text-white/90 dark:hover:bg-zinc-700"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
-          </>
+          </div>
         )}
       </div>
     )
