@@ -2,9 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
+import { siteName } from "@/config"
 
 import { PRESETS, type PatternPreset } from "@/lib/presets"
-import { parseShareLocation, toSharedState } from "@/lib/share"
+import {
+  parseShareLocation,
+  sharedStateSchema,
+  toSharedState,
+} from "@/lib/share"
 import { createShareToken, verifyShareToken } from "@/lib/share-token"
 
 export interface OrbisState {
@@ -37,6 +42,15 @@ const DEFAULT_STATE: OrbisState = {
   showCircle: false,
 }
 
+export const ORBIS_STORAGE_KEY = `${siteName.toLowerCase()}:customization`
+const DEFAULT_SHARED_STATE = JSON.stringify(toSharedState(DEFAULT_STATE))
+
+function removeStoredCustomization() {
+  try {
+    localStorage.removeItem(ORBIS_STORAGE_KEY)
+  } catch {}
+}
+
 export function useOrbis() {
   const searchParams = useSearchParams()
   const share = parseShareLocation(searchParams)
@@ -46,6 +60,51 @@ export function useOrbis() {
   )
 
   const [state, setState] = useState<OrbisState>(DEFAULT_STATE)
+  const [storageReady, setStorageReady] = useState(false)
+
+  useEffect(() => {
+    if (mode !== "edit") return
+
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+
+      try {
+        const saved = localStorage.getItem(ORBIS_STORAGE_KEY)
+        if (saved) {
+          const parsed = sharedStateSchema.safeParse(JSON.parse(saved))
+          if (parsed.success) {
+            setState((current) => ({ ...current, ...parsed.data }))
+          } else {
+            removeStoredCustomization()
+          }
+        }
+      } catch {
+        removeStoredCustomization()
+      } finally {
+        if (!cancelled) setStorageReady(true)
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [mode])
+
+  useEffect(() => {
+    if (mode !== "edit" || !storageReady) return
+
+    const saved = JSON.stringify(toSharedState(state))
+    try {
+      if (saved === DEFAULT_SHARED_STATE) {
+        removeStoredCustomization()
+      } else {
+        localStorage.setItem(ORBIS_STORAGE_KEY, saved)
+      }
+    } catch {
+      // Keep editor usable when browser storage is unavailable.
+    }
+  }, [mode, state, storageReady])
 
   const setK = useCallback((k: number) => {
     setState((prev) => ({ ...prev, k }))
@@ -104,6 +163,11 @@ export function useOrbis() {
     }))
   }, [])
 
+  const resetCustomization = useCallback(() => {
+    setState(DEFAULT_STATE)
+    removeStoredCustomization()
+  }, [])
+
   const shareUrl = useMemo(
     () => async (title: string) => {
       const token = await createShareToken(toSharedState(state), title)
@@ -158,6 +222,7 @@ export function useOrbis() {
     setAnimationSpeed,
     toggleAnimation,
     applyPreset,
+    resetCustomization,
     shareUrl,
     onKChange,
     presets: PRESETS,

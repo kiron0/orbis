@@ -36,6 +36,7 @@ const defaultProps = {
   setAnimationSpeed: vi.fn(),
   toggleAnimation: vi.fn(),
   applyPreset: vi.fn(),
+  resetCustomization: vi.fn(),
   shareUrl: vi.fn().mockResolvedValue(""),
   presets: [],
   onExport: vi.fn(),

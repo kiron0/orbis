@@ -8,10 +8,10 @@ import {
   useRef,
   useState,
 } from "react"
+import { authorName, authorUrl, siteName } from "@/config"
 import { RotateCcw } from "lucide-react"
 
 import { formatMultiplier } from "@/lib/format"
-import { authorName, authorUrl } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import type { OrbisState } from "@/hooks/use-orbis"
 
@@ -447,7 +447,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           if (!blob) return
           const url = URL.createObjectURL(blob)
           const link = document.createElement("a")
-          link.download = `orbis-k${formatMultiplier(stateRef.current.k)}-n${stateRef.current.n}.png`
+          link.download = `${siteName.toLowerCase()}-k${formatMultiplier(stateRef.current.k)}-n${stateRef.current.n}.png`
           link.href = url
           link.click()
           setTimeout(() => URL.revokeObjectURL(url), 10_000)
@@ -516,7 +516,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           new Blob([svg], { type: "image/svg+xml;charset=utf-8" })
         )
         const link = document.createElement("a")
-        link.download = `orbis-k${formatMultiplier(s.k)}-n${s.n}.svg`
+        link.download = `${siteName.toLowerCase()}-k${formatMultiplier(s.k)}-n${s.n}.svg`
         link.href = url
         link.click()
         setTimeout(() => URL.revokeObjectURL(url), 10_000)

@@ -1,6 +1,5 @@
 import Link from "next/link"
-
-import { siteName } from "@/lib/site"
+import { siteName } from "@/config"
 
 export default function NotFound() {
   return (

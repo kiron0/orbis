@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useRef, useState } from "react"
 import Image from "next/image"
+import { authorName, authorUrl, siteName } from "@/config"
 import {
   ChevronDown,
   ChevronRight,
@@ -25,7 +26,6 @@ import { formatMultiplier } from "@/lib/format"
 import type { PatternPreset } from "@/lib/presets"
 import { MAX_SHARE_TITLE_LENGTH, shareTitleSchema } from "@/lib/share"
 import { getSuggestedShareTitle } from "@/lib/share-title"
-import { authorName, authorUrl, siteName } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import type { OrbisState } from "@/hooks/use-orbis"
 import {
@@ -76,6 +76,7 @@ interface ControlPanelProps {
   setAnimationSpeed: (speed: number) => void
   toggleAnimation: () => void
   applyPreset: (preset: PatternPreset) => void
+  resetCustomization: () => void
   shareUrl: (title: string) => Promise<string>
   presets: PatternPreset[]
   onExport: (format: "png" | "svg") => void
@@ -275,6 +276,7 @@ export const ControlPanel = memo(function ControlPanel({
   setAnimationSpeed,
   toggleAnimation,
   applyPreset,
+  resetCustomization,
   shareUrl,
   presets,
   onExport,
@@ -310,9 +312,9 @@ export const ControlPanel = memo(function ControlPanel({
   }, [shareTitle, shareUrl])
 
   const handleReset = useCallback(() => {
-    setK(2)
-    setN(200)
-  }, [setK, setN])
+    resetCustomization()
+    setCustomShareTitle(null)
+  }, [resetCustomization])
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} modal={false}>
@@ -479,15 +481,17 @@ export const ControlPanel = memo(function ControlPanel({
                 <AlertDialogTrigger asChild>
                   <button className="flex w-full items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/75 dark:hover:bg-white/[0.06] dark:hover:text-white/90">
                     <RotateCcw className="h-3 w-3" />
-                    Reset to cardioid
+                    Reset customization
                   </button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Reset to cardioid?</AlertDialogTitle>
+                    <AlertDialogTitle>
+                      Reset all customization?
+                    </AlertDialogTitle>
                     <AlertDialogDescription>
-                      Multiplier and point count will return to k = 2 and n =
-                      200.
+                      All pattern settings will return to defaults. Saved
+                      customization will be removed.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>

@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next"
-
-import { siteDescription, siteName } from "@/lib/site"
+import { siteDescription, siteName } from "@/config"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

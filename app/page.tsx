@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
+import { siteName, siteUrl } from "@/config"
 
 import { verifyShareToken } from "@/lib/share-token"
-import { siteName, siteUrl } from "@/lib/site"
 import OrbisPage from "@/components/orbis-page"
 
 interface PageProps {

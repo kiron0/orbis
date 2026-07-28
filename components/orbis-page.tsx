@@ -3,14 +3,14 @@
 import { Suspense, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
+import { siteName } from "@/config"
 import { useTheme } from "next-themes"
 
-import { siteName } from "@/lib/site"
 import { useOrbis } from "@/hooks/use-orbis"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ControlPanel } from "@/components/control-panel"
-import OrbisCanvas from "@/components/orbis-canvas"
 import type { OrbisCanvasHandle } from "@/components/orbis-canvas"
+import OrbisCanvas from "@/components/orbis-canvas"
 
 function OrbisSkeleton() {
   return (

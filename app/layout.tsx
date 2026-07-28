@@ -3,8 +3,6 @@ import { Geist_Mono, Space_Grotesk } from "next/font/google"
 
 import "@/styles/globals.css"
 
-import { Providers } from "@/providers"
-
 import {
   authorName,
   authorUrl,
@@ -12,7 +10,9 @@ import {
   siteName,
   siteTitle,
   siteUrl,
-} from "@/lib/site"
+} from "@/config"
+import { Providers } from "@/providers"
+
 import { cn } from "@/lib/utils"
 
 const spaceGrotesk = Space_Grotesk({
@@ -118,6 +118,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
+        suppressHydrationWarning
         className={cn(
           "font-sans antialiased",
           fontMono.variable,

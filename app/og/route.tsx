@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og"
+import { siteName } from "@/config"
 
 import { verifyShareToken } from "@/lib/share-token"
-import { siteName } from "@/lib/site"
 
 export const runtime = "nodejs"
 
