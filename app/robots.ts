@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"
-import { siteUrl } from "@/config"
+import { siteConfig } from "@/config"
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: new URL("/sitemap.xml", siteUrl).toString(),
-    host: siteUrl.origin,
+    sitemap: new URL("/sitemap.xml", siteConfig.url).toString(),
+    host: siteConfig.url.origin,
   }
 }

@@ -3,14 +3,7 @@ import { Geist_Mono, Space_Grotesk } from "next/font/google"
 
 import "@/styles/globals.css"
 
-import {
-  authorName,
-  authorUrl,
-  siteDescription,
-  siteName,
-  siteTitle,
-  siteUrl,
-} from "@/config"
+import { siteConfig } from "@/config"
 import { Providers } from "@/providers"
 
 import { cn } from "@/lib/utils"
@@ -26,14 +19,14 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  metadataBase: siteUrl,
+  metadataBase: siteConfig.url,
   title: {
-    default: siteTitle,
-    template: `%s | ${siteName}`,
+    default: siteConfig.title,
+    template: `%s | ${siteConfig.name}`,
   },
-  description: siteDescription,
-  applicationName: siteName,
-  authors: [{ name: authorName, url: authorUrl }],
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  authors: [siteConfig.author],
   keywords: [
     "mathematical string art",
     "modular multiplication",
@@ -66,8 +59,8 @@ export const metadata: Metadata = {
     "msapplication-TileImage": "/mstile-150x150.png",
   },
   category: "education",
-  creator: authorName,
-  publisher: authorName,
+  creator: siteConfig.author.name,
+  publisher: siteConfig.author.name,
   robots: {
     index: true,
     follow: true,
@@ -80,10 +73,10 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: siteTitle,
-    description: siteDescription,
+    title: siteConfig.title,
+    description: siteConfig.description,
     url: "/",
-    siteName,
+    siteName: siteConfig.name,
     locale: "en_US",
     type: "website",
     images: [
@@ -91,14 +84,14 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: `${siteName} Mathematical Art`,
+        alt: `${siteConfig.name} Mathematical Art`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: siteTitle,
-    description: siteDescription,
+    title: siteConfig.title,
+    description: siteConfig.description,
     images: ["/og-image.jpg"],
   },
 }

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { siteName } from "@/config"
+import { siteConfig } from "@/config"
 
 export default function NotFound() {
   return (
@@ -16,7 +16,7 @@ export default function NotFound() {
           href="/"
           className="mt-6 inline-flex rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/15"
         >
-          Open {siteName}
+          Open {siteConfig.name}
         </Link>
       </div>
     </main>

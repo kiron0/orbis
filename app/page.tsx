@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { siteName, siteUrl } from "@/config"
+import { siteConfig } from "@/config"
 
 import { verifyShareToken } from "@/lib/share-token"
 import OrbisPage from "@/components/orbis-page"
@@ -19,11 +19,11 @@ export async function generateMetadata({
   if (!pattern) return {}
 
   const title = pattern.title
-  const metadataTitle = `${title} | ${siteName}`
-  const description = `${title} — mathematical string art with k=${pattern.state.k} and n=${pattern.state.n}. View it on ${siteName}.`
-  const pageUrl = new URL("/", siteUrl)
+  const metadataTitle = `${title} | ${siteConfig.name}`
+  const description = `${title} — mathematical string art with k=${pattern.state.k} and n=${pattern.state.n}. View it on ${siteConfig.name}.`
+  const pageUrl = new URL("/", siteConfig.url)
   pageUrl.searchParams.set("share", token)
-  const imageUrl = new URL("/og", siteUrl)
+  const imageUrl = new URL("/og", siteConfig.url)
   imageUrl.searchParams.set("share", token)
 
   return {
@@ -34,14 +34,14 @@ export async function generateMetadata({
       title: metadataTitle,
       description,
       url: pageUrl,
-      siteName,
+      siteName: siteConfig.name,
       type: "website",
       images: [
         {
           url: imageUrl,
           width: 1200,
           height: 630,
-          alt: `${title} — ${siteName} mathematical string art`,
+          alt: `${title} — ${siteConfig.name} mathematical string art`,
         },
       ],
     },

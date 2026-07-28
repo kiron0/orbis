@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next"
-import { siteDescription, siteName } from "@/config"
+import { siteConfig } from "@/config"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${siteName} — Mathematical String Art`,
-    short_name: siteName,
-    description: siteDescription,
+    name: `${siteConfig.name} — Mathematical String Art`,
+    short_name: siteConfig.name,
+    description: siteConfig.description,
     start_url: "/",
     scope: "/",
     display: "standalone",

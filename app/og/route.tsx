@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og"
-import { siteName } from "@/config"
+import { siteConfig } from "@/config"
 
 import { verifyShareToken } from "@/lib/share-token"
 
@@ -166,7 +166,7 @@ export async function GET(request: Request) {
           </div>
         </div>
         <div style={{ fontSize: 20, color: "rgba(255,255,255,0.65)" }}>
-          {siteName}
+          {siteConfig.name}
         </div>
       </div>
     </div>,

@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useRef, useState } from "react"
 import Image from "next/image"
-import { authorName, authorUrl, siteName } from "@/config"
+import { siteConfig } from "@/config"
 import {
   ChevronDown,
   ChevronRight,
@@ -381,7 +381,7 @@ export const ControlPanel = memo(function ControlPanel({
           <div className="flex items-center gap-3">
             <Image
               src="/logo.svg"
-              alt={`${siteName} Logo`}
+              alt={`${siteConfig.name} Logo`}
               width={32}
               height={32}
               priority
@@ -389,7 +389,7 @@ export const ControlPanel = memo(function ControlPanel({
             />
             <div>
               <SheetTitle className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-white">
-                {siteName}
+                {siteConfig.name}
               </SheetTitle>
               <p className="text-[11px] text-neutral-500 dark:text-white/65">
                 Modular multiplication art
@@ -916,12 +916,12 @@ export const ControlPanel = memo(function ControlPanel({
               <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-white/70">
                 <span>Created by</span>
                 <a
-                  href={authorUrl}
+                  href={siteConfig.author.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-neutral-700 transition-colors hover:text-cyan-400 dark:text-white/80"
                 >
-                  {authorName}
+                  {siteConfig.author.name}
                 </a>
               </div>
             </div>

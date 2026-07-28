@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { siteName } from "@/config"
+import { siteConfig } from "@/config"
 import { useTheme } from "next-themes"
 
 import { useOrbis } from "@/hooks/use-orbis"
@@ -47,7 +47,7 @@ function InvalidShare() {
           href="/"
           className="mt-6 inline-flex rounded-lg border border-black/10 bg-neutral-50 px-4 py-2 text-sm transition-colors hover:bg-neutral-100 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15"
         >
-          Open {siteName}
+          Open {siteConfig.name}
         </Link>
       </div>
     </main>

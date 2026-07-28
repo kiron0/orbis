@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { siteName } from "@/config"
+import { siteConfig } from "@/config"
 
 import { PRESETS, type PatternPreset } from "@/lib/presets"
 import {
@@ -42,7 +42,7 @@ const DEFAULT_STATE: OrbisState = {
   showCircle: false,
 }
 
-export const ORBIS_STORAGE_KEY = `${siteName.toLowerCase()}:customization`
+export const ORBIS_STORAGE_KEY = `${siteConfig.name.toLowerCase()}:customization`
 const DEFAULT_SHARED_STATE = JSON.stringify(toSharedState(DEFAULT_STATE))
 
 function removeStoredCustomization() {
