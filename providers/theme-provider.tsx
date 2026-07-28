@@ -6,6 +6,8 @@ import {
   useTheme as useNextTheme,
 } from "next-themes"
 
+import { cn } from "@/lib/utils"
+
 export interface ThemeTransitionOrigin {
   x: number
   y: number
@@ -108,11 +110,14 @@ function ThemeVeil({ transition }: { transition: ThemeTransition | null }) {
     <div
       key={id}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-100"
+      className={cn(
+        "pointer-events-none fixed inset-0 z-100",
+        to === "dark" && "dark"
+      )}
       style={{
         background:
           to === "dark"
-            ? "radial-gradient(circle at 50% 30%, oklch(0.26 0.06 265), oklch(0.16 0.018 264) 58%)"
+            ? "radial-gradient(circle at 50% 9%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 30rem), linear-gradient(to bottom, color-mix(in oklab, var(--primary) 4%, transparent), transparent 70%), var(--background)"
             : "radial-gradient(circle at 50% 30%, oklch(1 0 0), oklch(0.96 0.025 265) 58%)",
         animation: `theme-veil-expand ${VEIL_DURATION_MS}ms cubic-bezier(0.65, 0, 0.35, 1) forwards`,
         clipPath: `circle(0px at ${center})`,

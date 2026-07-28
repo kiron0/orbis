@@ -119,9 +119,8 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         className={cn(
-          "antialiased",
+          "font-sans antialiased",
           fontMono.variable,
-          "font-sans",
           spaceGrotesk.variable
         )}
       >
