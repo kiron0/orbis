@@ -1,6 +1,12 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react"
 import { useSearchParams } from "next/navigation"
 import { siteConfig } from "@/config"
 
@@ -11,6 +17,9 @@ import {
   toSharedState,
 } from "@/lib/share"
 import { createShareToken, verifyShareToken } from "@/lib/share-token"
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect
 
 export interface OrbisState {
   k: number
@@ -56,40 +65,32 @@ export function useOrbis() {
   const share = parseShareLocation(searchParams)
   const shareToken = share.mode === "loading" ? share.token : null
   const [mode, setMode] = useState<"edit" | "loading" | "preview" | "invalid">(
-    share.mode
+    share.mode === "edit" ? "loading" : share.mode
   )
 
   const [state, setState] = useState<OrbisState>(DEFAULT_STATE)
   const [storageReady, setStorageReady] = useState(false)
 
-  useEffect(() => {
-    if (mode !== "edit") return
+  useIsomorphicLayoutEffect(() => {
+    if (share.mode !== "edit") return
 
-    let cancelled = false
-    queueMicrotask(() => {
-      if (cancelled) return
-
-      try {
-        const saved = localStorage.getItem(ORBIS_STORAGE_KEY)
-        if (saved) {
-          const parsed = sharedStateSchema.safeParse(JSON.parse(saved))
-          if (parsed.success) {
-            setState((current) => ({ ...current, ...parsed.data }))
-          } else {
-            removeStoredCustomization()
-          }
+    try {
+      const saved = localStorage.getItem(ORBIS_STORAGE_KEY)
+      if (saved) {
+        const parsed = sharedStateSchema.safeParse(JSON.parse(saved))
+        if (parsed.success) {
+          setState((current) => ({ ...current, ...parsed.data }))
+        } else {
+          removeStoredCustomization()
         }
-      } catch {
-        removeStoredCustomization()
-      } finally {
-        if (!cancelled) setStorageReady(true)
       }
-    })
-
-    return () => {
-      cancelled = true
+    } catch {
+      removeStoredCustomization()
+    } finally {
+      setStorageReady(true)
+      setMode("edit")
     }
-  }, [mode])
+  }, [share.mode])
 
   useEffect(() => {
     if (mode !== "edit" || !storageReady) return

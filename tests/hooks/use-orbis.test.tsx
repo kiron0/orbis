@@ -71,4 +71,20 @@ describe("useOrbis local customization", () => {
       expect(localStorage.getItem(ORBIS_STORAGE_KEY)).toBeNull()
     })
   })
+
+  test("does not expose default state when rendered in edit mode with saved customization", () => {
+    localStorage.setItem(ORBIS_STORAGE_KEY, JSON.stringify(savedCustomization))
+
+    const editModeKValues: number[] = []
+    renderHook(() => {
+      const hook = useOrbis()
+      if (hook.mode === "edit") {
+        editModeKValues.push(hook.state.k)
+      }
+      return hook
+    })
+
+    expect(editModeKValues).toContain(3.5)
+    expect(editModeKValues).not.toContain(2)
+  })
 })
