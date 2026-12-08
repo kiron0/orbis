@@ -182,8 +182,56 @@ export async function GET(request: Request) {
             Multiplier {formatMultiplier(state.k)} · {state.n} points
           </div>
         </div>
-        <div style={{ fontSize: 20, color: "rgba(255,255,255,0.65)" }}>
-          {siteConfig.name}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            fontSize: 20,
+            color: "rgba(255,255,255,0.75)",
+          }}
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 3.75 17.83 17.83M19.14 7.88 9.86 19.97M19.14 16.13 4.03 14.14M12 20.25 6.17 6.17M4.86 16.13 14.14 4.03M4.86 7.88 19.97 9.86"
+              stroke="#f4f4f5"
+              strokeWidth="1.15"
+              strokeLinecap="round"
+              opacity="0.55"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="8.25"
+              stroke="#f4f4f5"
+              strokeWidth="1.55"
+            />
+            <circle
+              cx="12"
+              cy="20.25"
+              r="1.75"
+              fill="#09090b"
+              stroke="#f4f4f5"
+              strokeWidth="1.5"
+            />
+            <circle
+              cx="4.86"
+              cy="7.88"
+              r="1.75"
+              fill="#09090b"
+              stroke="#f4f4f5"
+              strokeWidth="1.5"
+            />
+            <circle
+              cx="19.14"
+              cy="7.88"
+              r="2.1"
+              fill="#5ec5d4"
+              stroke="#5ec5d4"
+              strokeWidth="1.5"
+            />
+          </svg>
+          <span>{siteConfig.name}</span>
         </div>
       </div>
     </div>,

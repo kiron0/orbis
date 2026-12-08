@@ -1,6 +1,6 @@
 {
-  "name": "orbis-math-art",
-  "version": "0.0.1",
+  "name": "orbis",
+  "version": "1.0.0",
   "type": "module",
   "private": true,
   "scripts": {

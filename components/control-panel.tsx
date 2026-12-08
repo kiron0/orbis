@@ -1,7 +1,6 @@
 "use client"
 
 import { memo, useCallback, useMemo, useRef, useState } from "react"
-import Image from "next/image"
 import { siteConfig } from "@/config"
 import {
   ChevronDown,
@@ -55,6 +54,7 @@ import {
 } from "@/components/ui/sheet"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import { LogoMark } from "@/components/logo"
 import { PresetButton } from "@/components/preset-button"
 import { ThemeToggle } from "@/components/theme-toggle"
 
@@ -395,14 +395,7 @@ export const ControlPanel = memo(function ControlPanel({
 
         <div className="hidden items-center justify-between border-b border-black/10 px-5 py-4 sm:flex dark:border-white/15">
           <div className="flex items-center gap-3">
-            <Image
-              src="/logo.svg"
-              alt={`${siteConfig.name} Logo`}
-              width={32}
-              height={32}
-              priority
-              className="h-8 w-8"
-            />
+            <LogoMark className="size-8 shrink-0 text-neutral-900 dark:text-white" />
             <div>
               <SheetTitle className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-white">
                 {siteConfig.name}
