@@ -52,6 +52,7 @@ function ThemeVeilProvider({ children }: { children: React.ReactNode }) {
     return () => {
       if (flipTimerRef.current) window.clearTimeout(flipTimerRef.current)
       if (endTimerRef.current) window.clearTimeout(endTimerRef.current)
+      lockedRef.current = false
     }
   }, [])
 
@@ -76,7 +77,7 @@ function ThemeVeilProvider({ children }: { children: React.ReactNode }) {
       flipTimerRef.current = window.setTimeout(() => {
         setTheme(next)
         flipTimerRef.current = null
-      }, VEIL_DURATION_MS * 0.5)
+      }, VEIL_DURATION_MS * 0.7)
 
       endTimerRef.current = window.setTimeout(() => {
         setTransition(null)

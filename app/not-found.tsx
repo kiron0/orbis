@@ -3,7 +3,7 @@ import { siteConfig } from "@/config"
 
 export default function NotFound() {
   return (
-    <main className="bg-background flex h-svh items-center justify-center px-6 text-center text-neutral-800 dark:text-white">
+    <div className="bg-background flex h-svh items-center justify-center px-6 text-center text-neutral-800 dark:text-white">
       <div className="max-w-md">
         <p className="font-mono text-xs tracking-[0.25em] text-rose-500 uppercase dark:text-rose-400">
           404 Not Found
@@ -19,6 +19,6 @@ export default function NotFound() {
           Open {siteConfig.name}
         </Link>
       </div>
-    </main>
+    </div>
   )
 }

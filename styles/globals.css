@@ -191,7 +191,9 @@
     }
 
     .orbis-sidebar[data-state="open"] {
-      animation-name: slide-in-from-bottom, fade-in !important;
+      --tw-enter-translate-x: 0px !important;
+      --tw-enter-translate-y: 1.5rem !important;
+      --tw-enter-opacity: 0 !important;
     }
 
     .orbis-sidebar[data-state="closed"] {

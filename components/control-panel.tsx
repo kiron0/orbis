@@ -6,7 +6,6 @@ import { siteConfig } from "@/config"
 import {
   ChevronDown,
   ChevronRight,
-  ChevronUp,
   Download,
   FileCode2,
   FileImage,
@@ -172,8 +171,8 @@ function StepperInput({
       ? 0
       : parseFloat(trimmed)
   const step = Number.isNaN(parsedStep) || parsedStep < 0 ? 0 : parsedStep
-  const canDec = step > 0 && value - step >= min - 1e-9
-  const canInc = step > 0 && value + step <= max + 1e-9
+  const canDec = step > 0 && value > min + 1e-9
+  const canInc = step > 0 && value < max - 1e-9
 
   const commitStep = (raw: string) => {
     const t = raw.trim()
@@ -182,7 +181,7 @@ function StepperInput({
       return
     }
     const parsed = parseFloat(t)
-    if (!Number.isNaN(parsed) && Number.isFinite(parsed) && parsed >= 0) {
+    if (!Number.isNaN(parsed) && Number.isFinite(parsed) && parsed > 0) {
       const normalized = allowDecimal ? parsed : Math.round(parsed)
       setStepAmount(normalized)
       setRawText(allowDecimal ? t : String(normalized))
@@ -342,21 +341,17 @@ export const ControlPanel = memo(function ControlPanel({
           type="button"
           aria-label="Open controls"
           className={cn(
-            "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-[60] flex h-12 -translate-x-1/2 items-center justify-center gap-2 rounded-full border border-white/20 bg-zinc-900/90 px-5 text-xs font-medium text-white shadow-xl shadow-black/40 backdrop-blur-xl outline-none focus:outline-none sm:top-1/2 sm:bottom-auto sm:left-0 sm:h-[81px] sm:w-[29px] sm:-translate-x-0 sm:-translate-y-1/2 sm:gap-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:text-neutral-800 sm:shadow-none sm:drop-shadow-md sm:backdrop-blur-none dark:sm:text-white",
+            "fixed top-1/2 left-0 z-[60] hidden h-[81px] w-[29px] -translate-y-1/2 items-center justify-center bg-transparent text-neutral-800 drop-shadow-md outline-none focus:outline-none sm:flex dark:text-white",
             open ? "pointer-events-none opacity-0" : "opacity-100"
           )}
         >
-          <span className="hidden sm:block">
-            <SidebarTabShape
-              className="fill-background/90 backdrop-blur-md"
-              style={{
-                clipPath: `path("${SIDEBAR_TAB_PATH} Z")`,
-              }}
-            />
-          </span>
-          <SlidersHorizontal className="h-4 w-4 sm:hidden" />
-          <span className="sm:hidden">Controls</span>
-          <ChevronRight className="relative z-10 hidden h-4 w-4 sm:block" />
+          <SidebarTabShape
+            className="fill-background/90 backdrop-blur-md"
+            style={{
+              clipPath: `path("${SIDEBAR_TAB_PATH} Z")`,
+            }}
+          />
+          <ChevronRight className="relative z-10 h-4 w-4" />
         </button>
       </SheetTrigger>
 
@@ -392,7 +387,7 @@ export const ControlPanel = memo(function ControlPanel({
                 aria-label="Close"
                 className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 bg-neutral-50 text-neutral-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-white"
               >
-                <ChevronUp className="h-3.5 w-3.5" />
+                <ChevronDown className="h-3.5 w-3.5" />
               </button>
             </SheetClose>
           </div>
@@ -858,7 +853,10 @@ export const ControlPanel = memo(function ControlPanel({
                     <PresetButton
                       key={preset.name}
                       preset={preset}
-                      isActive={state.k === preset.k && state.n === preset.n}
+                      isActive={
+                        Math.abs(state.k - preset.k) < 1e-6 &&
+                        state.n === preset.n
+                      }
                       onSelect={applyPreset}
                     />
                   ))}
@@ -980,7 +978,17 @@ export const ControlPanel = memo(function ControlPanel({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <AlertDialog>
+          <AlertDialog
+            onOpenChange={(isOpen) => {
+              if (
+                !isOpen &&
+                customShareTitle !== null &&
+                customShareTitle.trim() === ""
+              ) {
+                setCustomShareTitle(null)
+              }
+            }}
+          >
             <AlertDialogTrigger asChild>
               <button
                 type="button"
@@ -997,9 +1005,9 @@ export const ControlPanel = memo(function ControlPanel({
                   Current settings will be encoded into a link and copied to
                   your clipboard.
                 </AlertDialogDescription>
-                <Label htmlFor="share-title" className="mt-3">
-                  Design title
-                </Label>
+              </AlertDialogHeader>
+              <div className="space-y-1.5">
+                <Label htmlFor="share-title">Design title</Label>
                 <input
                   id="share-title"
                   value={shareTitle}
@@ -1009,10 +1017,10 @@ export const ControlPanel = memo(function ControlPanel({
                   autoFocus
                   className="h-9 w-full rounded-md border border-black/10 bg-neutral-50 px-3 text-sm text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-neutral-300 dark:border-white/15 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/35 dark:focus:border-white/30"
                 />
-                <p className="mt-1 text-[11px] text-neutral-400 dark:text-white/70">
+                <p className="text-[11px] text-neutral-400 dark:text-white/70">
                   {shareTitle.length}/{MAX_SHARE_TITLE_LENGTH}
                 </p>
-              </AlertDialogHeader>
+              </div>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction

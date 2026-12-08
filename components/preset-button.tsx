@@ -1,10 +1,12 @@
 "use client"
 
-import { memo, useEffect, useRef, useState } from "react"
+import { memo, useEffect, useLayoutEffect, useRef } from "react"
 
 import type { PatternPreset } from "@/lib/presets"
 import { cn } from "@/lib/utils"
-import { Skeleton } from "@/components/ui/skeleton"
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect
 
 interface PresetButtonProps {
   preset: PatternPreset
@@ -55,9 +57,14 @@ function drawPatternPreview(canvas: HTMLCanvasElement, k: number, n: number) {
   ctx.beginPath()
 
   for (let i = 0; i < n; i++) {
-    const target = ((i * k) % n) | 0
+    const target = (i * k) % n
+    const index = Math.floor(target)
+    const next = index + 1 === n ? 0 : index + 1
+    const mix = target - index
+    const tx = xs[index] + (xs[next] - xs[index]) * mix
+    const ty = ys[index] + (ys[next] - ys[index]) * mix
     ctx.moveTo(xs[i], ys[i])
-    ctx.lineTo(xs[target], ys[target])
+    ctx.lineTo(tx, ty)
   }
   ctx.stroke()
 }
@@ -68,15 +75,13 @@ export const PresetButton = memo(function PresetButton({
   onSelect,
 }: PresetButtonProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [isPainted, setIsPainted] = useState(false)
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
 
     const previewN = Math.min(preset.n, 80)
     drawPatternPreview(canvas, preset.k, previewN)
-    setIsPainted(true)
   }, [preset.k, preset.n])
 
   return (
@@ -91,15 +96,9 @@ export const PresetButton = memo(function PresetButton({
       )}
     >
       <div className="relative h-12 w-12 shrink-0">
-        {!isPainted && (
-          <Skeleton className="absolute inset-0 rounded-lg bg-neutral-200/50 dark:bg-white/[0.06]" />
-        )}
         <canvas
           ref={canvasRef}
-          className={cn(
-            "h-12 w-12 rounded-lg transition-opacity duration-200",
-            isPainted ? "opacity-100" : "opacity-0"
-          )}
+          className="h-12 w-12 rounded-lg"
           style={{ width: 48, height: 48 }}
         />
       </div>

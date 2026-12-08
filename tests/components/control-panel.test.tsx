@@ -85,3 +85,40 @@ describe("ControlPanel Speed Options", () => {
     expect(setAnimationSpeed).toHaveBeenCalledWith(0.00125)
   })
 })
+
+describe("ControlPanel StepperInput", () => {
+  test("allows stepping to min/max even when remaining delta is smaller than step", () => {
+    const setK = vi.fn()
+    render(
+      <ControlPanel
+        {...defaultProps}
+        setK={setK}
+        state={{ ...mockState, k: 199.95 }}
+      />
+    )
+
+    const stepInput = screen.getByLabelText("Multiplier step")
+    fireEvent.change(stepInput, { target: { value: "0.1" } })
+    fireEvent.blur(stepInput)
+
+    const increaseBtn = screen.getByLabelText("Increase Multiplier")
+    expect(increaseBtn).not.toBeDisabled()
+    fireEvent.click(increaseBtn)
+    expect(setK).toHaveBeenCalledWith(200)
+  })
+
+  test("restores previous step when blurring 0", () => {
+    const setN = vi.fn()
+    render(<ControlPanel {...defaultProps} setN={setN} />)
+
+    const stepInput = screen.getByLabelText("Points step") as HTMLInputElement
+    expect(stepInput.value).toBe("1")
+
+    fireEvent.change(stepInput, { target: { value: "0" } })
+    fireEvent.blur(stepInput)
+
+    expect(stepInput.value).toBe("1")
+    expect(screen.getByLabelText("Increase Points")).not.toBeDisabled()
+    expect(screen.getByLabelText("Decrease Points")).not.toBeDisabled()
+  })
+})

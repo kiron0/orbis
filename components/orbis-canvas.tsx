@@ -31,17 +31,23 @@ interface OrbisCanvasProps {
 const SIDEBAR_WIDTH = 340
 const K_MAX = 200
 
-function getDrawingArea(width: number, height: number, sidebarOpen: boolean) {
+function getDrawingArea(
+  width: number,
+  height: number,
+  sidebarOpen: boolean,
+  isPreview: boolean
+) {
   const isMobile = width < 640
   const left = sidebarOpen && !isMobile ? Math.min(SIDEBAR_WIDTH, width) : 0
   const availableWidth = width - left
-  const bottom = sidebarOpen && isMobile ? height * 0.28 + 88 : 0
+  const bottom =
+    isMobile && !isPreview ? (sidebarOpen ? height * 0.3 + 88 : 72) : 0
   const availableHeight = height - bottom
 
   return {
     centerX: left + availableWidth / 2,
     centerY: availableHeight / 2,
-    radius: Math.min(availableWidth, availableHeight) * 0.4,
+    radius: Math.max(0, Math.min(availableWidth, availableHeight) * 0.4),
   }
 }
 
@@ -166,6 +172,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     onKChangeRef.current = onKChange
     const isDarkRef = useRef(isDark)
     isDarkRef.current = isDark
+    const isPreviewRef = useRef(isPreview)
+    isPreviewRef.current = isPreview
     const themeColorsRef = useRef({
       bg: isDark ? "#09090b" : "#ffffff",
       fg: isDark ? "#ffffff" : "#000000",
@@ -186,6 +194,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     }, [])
 
     const animKRef = useRef(state.k)
+    const lastSyncedKRef = useRef(state.k)
 
     const sizeRef = useRef({ width: 0, height: 0, dpr: 1 })
     const pointsRef = useRef<CirclePoints>({
@@ -253,7 +262,12 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       ctx.save()
 
-      const drawingArea = getDrawingArea(width, height, sidebarOpenRef.current)
+      const drawingArea = getDrawingArea(
+        width,
+        height,
+        sidebarOpenRef.current,
+        isPreviewRef.current
+      )
       const centerX = drawingArea.centerX + tf.x
       const centerY = drawingArea.centerY + tf.y
       ctx.translate(centerX, centerY)
@@ -405,8 +419,9 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     }, [drawFrame])
 
     useEffect(() => {
-      if (!state.isAnimating) {
+      if (!state.isAnimating || state.k !== lastSyncedKRef.current) {
         animKRef.current = state.k
+        lastSyncedKRef.current = state.k
       }
       scheduleFrame()
     }, [state, sidebarOpen, scheduleFrame])
@@ -436,6 +451,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
         if (now - lastSync > 250) {
           lastSync = now
+          lastSyncedKRef.current = animKRef.current
           onKChangeRef.current?.(animKRef.current)
         }
 
@@ -506,7 +522,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           const drawingArea = getDrawingArea(
             width,
             height,
-            sidebarOpenRef.current
+            sidebarOpenRef.current,
+            isPreviewRef.current
           )
           const radius = drawingArea.radius
           const points =
@@ -600,7 +617,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         const drawingArea = getDrawingArea(
           width,
           height,
-          sidebarOpenRef.current
+          sidebarOpenRef.current,
+          isPreviewRef.current
         )
         const cx = drawingArea.centerX
         const cy = drawingArea.centerY
@@ -692,7 +710,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           const drawingArea = getDrawingArea(
             width,
             height,
-            sidebarOpenRef.current
+            sidebarOpenRef.current,
+            isPreviewRef.current
           )
           const centerX = drawingArea.centerX
           const centerY = drawingArea.centerY
@@ -738,7 +757,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
             const drawingArea = getDrawingArea(
               width,
               height,
-              sidebarOpenRef.current
+              sidebarOpenRef.current,
+              isPreviewRef.current
             )
             const centerX = drawingArea.centerX
             const centerY = drawingArea.centerY
@@ -862,7 +882,12 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         </div>
 
         {showReset && (
-          <div className="absolute right-4 bottom-4">
+          <div
+            className={cn(
+              "absolute right-4",
+              isPreview ? "bottom-4" : "top-4 sm:top-auto sm:bottom-4"
+            )}
+          >
             <button
               type="button"
               onClick={resetView}
