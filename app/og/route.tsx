@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og"
 import { siteConfig } from "@/config"
 
+import { formatMultiplier } from "@/lib/format"
 import { verifyShareToken } from "@/lib/share-token"
 
 export const runtime = "nodejs"
@@ -31,7 +32,12 @@ export async function GET(request: Request) {
   const tokens = url.searchParams.getAll("share")
   const pattern = tokens.length === 1 ? await verifyShareToken(tokens[0]) : null
 
-  if (!pattern) return new Response("Invalid share token", { status: 404 })
+  if (!pattern) {
+    return new Response("Invalid share token", {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    })
+  }
 
   const { title, state } = pattern
   const points = Array.from({ length: state.n }, (_, index) => {
@@ -154,7 +160,18 @@ export async function GET(request: Request) {
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div style={{ fontSize: 27, fontWeight: 600 }}>{title}</div>
+          <div
+            style={{
+              fontSize: 27,
+              fontWeight: 600,
+              maxWidth: 940,
+              overflow: "hidden",
+              whiteSpace: "nowrap",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {title}
+          </div>
           <div
             style={{
               display: "flex",
@@ -162,7 +179,7 @@ export async function GET(request: Request) {
               color: "rgba(255,255,255,0.55)",
             }}
           >
-            Multiplier {state.k} · {state.n} points
+            Multiplier {formatMultiplier(state.k)} · {state.n} points
           </div>
         </div>
         <div style={{ fontSize: 20, color: "rgba(255,255,255,0.65)" }}>

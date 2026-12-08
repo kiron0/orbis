@@ -82,6 +82,21 @@ function parseHex(hex: string): [number, number, number] {
   ]
 }
 
+function cssColorToHex(color: string, fallback: string): string {
+  if (/^#[\da-f]{6}$/i.test(color)) return color.toLowerCase()
+  const canvas = document.createElement("canvas")
+  canvas.width = 1
+  canvas.height = 1
+  const ctx = canvas.getContext("2d")
+  if (!ctx) return fallback
+  ctx.fillStyle = fallback
+  ctx.fillRect(0, 0, 1, 1)
+  ctx.fillStyle = color
+  ctx.fillRect(0, 0, 1, 1)
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+  return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`
+}
+
 function createCirclePoints(n: number, radius: number): CirclePoints {
   const xs = new Float32Array(n)
   const ys = new Float32Array(n)
@@ -134,6 +149,14 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
     const transformRef = useRef<Transform>({ x: 0, y: 0, scale: 1 })
     const [showReset, setShowReset] = useState(false)
+    const showResetRef = useRef(false)
+
+    const updateShowReset = useCallback((next: boolean) => {
+      if (showResetRef.current !== next) {
+        showResetRef.current = next
+        setShowReset(next)
+      }
+    }, [])
 
     const stateRef = useRef(state)
     stateRef.current = state
@@ -143,6 +166,24 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     onKChangeRef.current = onKChange
     const isDarkRef = useRef(isDark)
     isDarkRef.current = isDark
+    const themeColorsRef = useRef({
+      bg: isDark ? "#09090b" : "#ffffff",
+      fg: isDark ? "#ffffff" : "#000000",
+    })
+
+    const resolveThemeColors = useCallback(() => {
+      const dark = isDarkRef.current
+      const target = canvasRef.current || document.documentElement
+      const computed = getComputedStyle(target)
+      themeColorsRef.current = {
+        bg:
+          computed.getPropertyValue("--background").trim() ||
+          (dark ? "#09090b" : "#ffffff"),
+        fg:
+          computed.getPropertyValue("--foreground").trim() ||
+          (dark ? "#ffffff" : "#000000"),
+      }
+    }, [])
 
     const animKRef = useRef(state.k)
 
@@ -168,6 +209,14 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     })
 
     const rafRef = useRef<number | null>(null)
+    const resetRafRef = useRef<number | null>(null)
+
+    const cancelResetAnimation = useCallback(() => {
+      if (resetRafRef.current !== null) {
+        cancelAnimationFrame(resetRafRef.current)
+        resetRafRef.current = null
+      }
+    }, [])
 
     const handleResize = useCallback((width: number, height: number) => {
       const canvas = canvasRef.current
@@ -177,8 +226,8 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
       if (prev.width === width && prev.height === height && prev.dpr === dpr) {
         return
       }
-      canvas.width = width * dpr
-      canvas.height = height * dpr
+      canvas.width = Math.max(1, Math.round(width * dpr))
+      canvas.height = Math.max(1, Math.round(height * dpr))
       canvas.style.width = `${width}px`
       canvas.style.height = `${height}px`
       ctxRef.current = canvas.getContext("2d", { alpha: false }) ?? null
@@ -197,16 +246,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      const isDark = isDarkRef.current
-      const computed = getComputedStyle(
-        canvasRef.current || document.documentElement
-      )
-      const bg =
-        computed.getPropertyValue("--background").trim() ||
-        (isDark ? "#09090b" : "#ffffff")
-      const fg =
-        computed.getPropertyValue("--foreground").trim() ||
-        (isDark ? "#ffffff" : "#000000")
+      const { bg, fg } = themeColorsRef.current
 
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, width, height)
@@ -325,7 +365,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
         ctx.strokeStyle = color
         const iStart = (band * bandSize) | 0
-        const iEnd = ((band + 1) * bandSize) | 0
+        const iEnd = band === NUM_BANDS - 1 ? n : ((band + 1) * bandSize) | 0
 
         ctx.beginPath()
         for (let i = iStart; i < iEnd; i++) {
@@ -373,8 +413,9 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
     useEffect(() => {
       isDarkRef.current = isDark
+      resolveThemeColors()
       scheduleFrame()
-    }, [isDark, scheduleFrame])
+    }, [isDark, resolveThemeColors, scheduleFrame])
 
     useEffect(() => {
       if (!state.isAnimating) return
@@ -415,20 +456,17 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         if (!entry) return
         const { width, height } = entry.contentRect
         handleResize(width, height)
-        if (stateRef.current.isAnimating) {
-          drawFrame()
-        } else {
-          scheduleFrame()
-        }
+        drawFrame()
       })
       observer.observe(container)
 
       const rect = container.getBoundingClientRect()
       handleResize(rect.width, rect.height)
-      scheduleFrame()
+      resolveThemeColors()
+      drawFrame()
 
       return () => observer.disconnect()
-    }, [handleResize, scheduleFrame, drawFrame])
+    }, [handleResize, resolveThemeColors, drawFrame])
 
     useEffect(() => {
       return () => {
@@ -436,92 +474,105 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           cancelAnimationFrame(rafRef.current)
           rafRef.current = null
         }
+        cancelResetAnimation()
       }
-    }, [])
+    }, [cancelResetAnimation])
 
-    useImperativeHandle(ref, () => ({
-      exportPNG() {
-        const canvas = canvasRef.current
-        if (!canvas) return
-        canvas.toBlob((blob) => {
-          if (!blob) return
-          const url = URL.createObjectURL(blob)
+    useImperativeHandle(
+      ref,
+      () => ({
+        exportPNG() {
+          const canvas = canvasRef.current
+          if (!canvas) return
+          const s = stateRef.current
+          const currentK = s.isAnimating ? animKRef.current : s.k
+          canvas.toBlob((blob) => {
+            if (!blob) return
+            const url = URL.createObjectURL(blob)
+            const link = document.createElement("a")
+            link.download = `${siteConfig.name.toLowerCase()}-k${formatMultiplier(currentK)}-n${s.n}.png`
+            link.href = url
+            link.click()
+            setTimeout(() => URL.revokeObjectURL(url), 10_000)
+          }, "image/png")
+        },
+        exportSVG() {
+          const { width, height } = sizeRef.current
+          if (width === 0 || height === 0) return
+
+          const s = stateRef.current
+          const currentK = s.isAnimating ? animKRef.current : s.k
+          const tf = transformRef.current
+          const drawingArea = getDrawingArea(
+            width,
+            height,
+            sidebarOpenRef.current
+          )
+          const radius = drawingArea.radius
+          const points =
+            pointsRef.current.n === s.n && pointsRef.current.radius === radius
+              ? pointsRef.current
+              : createCirclePoints(s.n, radius)
+          const { xs, ys } = points
+          const targets = createTargetPoints(s.n, currentK, points)
+          const [r1, g1, b1] = parseHex(s.colorStart)
+          const [r2, g2, b2] = parseHex(s.colorEnd)
+          const bands = Math.min(s.n, 64)
+          const bandSize = s.n / bands
+          const lines: string[] = []
+
+          for (let band = 0; band < bands; band++) {
+            const t = band / bands
+            const color = `rgb(${(r1 + (r2 - r1) * t) | 0},${(g1 + (g2 - g1) * t) | 0},${(b1 + (b2 - b1) * t) | 0})`
+            const start = (band * bandSize) | 0
+            const end = band === bands - 1 ? s.n : ((band + 1) * bandSize) | 0
+
+            for (let i = start; i < end; i++) {
+              lines.push(
+                `<line x1="${xs[i]}" y1="${ys[i]}" x2="${targets.xs[i]}" y2="${targets.ys[i]}" stroke="${color}" />`
+              )
+            }
+          }
+
+          const dark = isDarkRef.current
+          const bgFallback = dark ? "#09090b" : "#ffffff"
+          const fgFallback = dark ? "#ffffff" : "#000000"
+          const computed = getComputedStyle(
+            canvasRef.current || document.documentElement
+          )
+          const rawBg =
+            computed.getPropertyValue("--background").trim() || bgFallback
+          const rawFg =
+            computed.getPropertyValue("--foreground").trim() || fgFallback
+          const bg = cssColorToHex(rawBg, bgFallback)
+          const fg = cssColorToHex(rawFg, fgFallback)
+
+          const pointRadius = Math.max(1.5, 3 / tf.scale)
+          let pointElements = ""
+          if (s.showPoints) {
+            for (let i = 0; i < s.n; i++) {
+              pointElements += `<circle cx="${xs[i]}" cy="${ys[i]}" r="${pointRadius}" fill="${fg}" opacity="0.7" />`
+            }
+          }
+          const filter = s.glowEnabled
+            ? `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s.glowIntensity / 2}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
+            : ""
+          const circleElement = s.showCircle
+            ? `<circle r="${radius}" fill="none" stroke="${fg}" stroke-opacity="0.35" stroke-width="${1 / tf.scale}"/>`
+            : ""
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${bg}"/>${filter}<g transform="translate(${drawingArea.centerX + tf.x} ${drawingArea.centerY + tf.y}) scale(${tf.scale})">${circleElement}<g fill="none" stroke-width="${s.lineWidth}" opacity="${s.opacity}"${s.glowEnabled ? ' filter="url(#glow)"' : ""}>${lines.join("")}</g>${pointElements}</g></svg>`
+          const url = URL.createObjectURL(
+            new Blob([svg], { type: "image/svg+xml;charset=utf-8" })
+          )
           const link = document.createElement("a")
-          link.download = `${siteConfig.name.toLowerCase()}-k${formatMultiplier(stateRef.current.k)}-n${stateRef.current.n}.png`
+          link.download = `${siteConfig.name.toLowerCase()}-k${formatMultiplier(currentK)}-n${s.n}.svg`
           link.href = url
           link.click()
           setTimeout(() => URL.revokeObjectURL(url), 10_000)
-        }, "image/png")
-      },
-      exportSVG() {
-        const { width, height } = sizeRef.current
-        if (width === 0 || height === 0) return
-
-        const s = stateRef.current
-        const tf = transformRef.current
-        const drawingArea = getDrawingArea(
-          width,
-          height,
-          sidebarOpenRef.current
-        )
-        const radius = drawingArea.radius
-        const points =
-          pointsRef.current.n === s.n && pointsRef.current.radius === radius
-            ? pointsRef.current
-            : createCirclePoints(s.n, radius)
-        const { xs, ys } = points
-        const targets = createTargetPoints(s.n, s.k, points)
-        const [r1, g1, b1] = parseHex(s.colorStart)
-        const [r2, g2, b2] = parseHex(s.colorEnd)
-        const bands = Math.min(s.n, 64)
-        const bandSize = s.n / bands
-        const lines: string[] = []
-
-        for (let band = 0; band < bands; band++) {
-          const t = band / bands
-          const color = `rgb(${(r1 + (r2 - r1) * t) | 0},${(g1 + (g2 - g1) * t) | 0},${(b1 + (b2 - b1) * t) | 0})`
-          const start = (band * bandSize) | 0
-          const end = ((band + 1) * bandSize) | 0
-
-          for (let i = start; i < end; i++) {
-            lines.push(
-              `<line x1="${xs[i]}" y1="${ys[i]}" x2="${targets.xs[i]}" y2="${targets.ys[i]}" stroke="${color}" />`
-            )
-          }
-        }
-
-        const computed = getComputedStyle(document.documentElement)
-        const bg =
-          computed.getPropertyValue("--background").trim() ||
-          (isDark ? "#09090b" : "#ffffff")
-        const fg =
-          computed.getPropertyValue("--foreground").trim() ||
-          (isDark ? "#ffffff" : "#000000")
-
-        const pointRadius = Math.max(1.5, 3 / tf.scale)
-        let pointElements = ""
-        if (s.showPoints) {
-          for (let i = 0; i < s.n; i++) {
-            pointElements += `<circle cx="${xs[i]}" cy="${ys[i]}" r="${pointRadius}" fill="${fg}" opacity="0.7" />`
-          }
-        }
-        const filter = s.glowEnabled
-          ? `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s.glowIntensity / 2}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
-          : ""
-        const circleElement = s.showCircle
-          ? `<circle r="${radius}" fill="none" stroke="${fg}" stroke-opacity="0.35" stroke-width="${1 / tf.scale}"/>`
-          : ""
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${bg}"/>${filter}<g transform="translate(${drawingArea.centerX + tf.x} ${drawingArea.centerY + tf.y}) scale(${tf.scale})">${circleElement}<g fill="none" stroke-width="${s.lineWidth}" opacity="${s.opacity}"${s.glowEnabled ? ' filter="url(#glow)"' : ""}>${lines.join("")}</g>${pointElements}</g></svg>`
-        const url = URL.createObjectURL(
-          new Blob([svg], { type: "image/svg+xml;charset=utf-8" })
-        )
-        const link = document.createElement("a")
-        link.download = `${siteConfig.name.toLowerCase()}-k${formatMultiplier(s.k)}-n${s.n}.svg`
-        link.href = url
-        link.click()
-        setTimeout(() => URL.revokeObjectURL(url), 10_000)
-      },
-    }))
+        },
+      }),
+      []
+    )
 
     const isPanning = useRef(false)
     const panStart = useRef({ x: 0, y: 0 })
@@ -536,6 +587,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
 
       const handleWheel = (e: WheelEvent) => {
         e.preventDefault()
+        cancelResetAnimation()
         const tf = transformRef.current
         const zoomFactor = e.ctrlKey ? 0.01 : 0.001
         const delta = -e.deltaY * zoomFactor
@@ -562,12 +614,13 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         const nextY = localY - canvasY * newScale
 
         transformRef.current = { x: nextX, y: nextY, scale: newScale }
-        setShowReset(newScale !== 1 || nextX !== 0 || nextY !== 0)
+        updateShowReset(newScale !== 1 || nextX !== 0 || nextY !== 0)
         scheduleFrame()
       }
 
       const handleGestureStart = (e: Event) => {
         e.preventDefault()
+        cancelResetAnimation()
         initialScale.current = transformRef.current.scale
       }
 
@@ -580,7 +633,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         )
         const tf = transformRef.current
         transformRef.current = { ...tf, scale: newScale }
-        setShowReset(newScale !== 1 || tf.x !== 0 || tf.y !== 0)
+        updateShowReset(newScale !== 1 || tf.x !== 0 || tf.y !== 0)
         scheduleFrame()
       }
 
@@ -606,53 +659,55 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           handleGestureChange as EventListener
         )
       }
-    }, [scheduleFrame])
+    }, [cancelResetAnimation, scheduleFrame, updateShowReset])
 
-    const handlePointerDown = useCallback((e: React.PointerEvent) => {
-      if (activePointers.current.some((p) => p.id === e.pointerId)) return
+    const handlePointerDown = useCallback(
+      (e: React.PointerEvent) => {
+        if (activePointers.current.some((p) => p.id === e.pointerId)) return
+        if (activePointers.current.length === 0 && e.button !== 0) return
 
-      activePointers.current.push({
-        id: e.pointerId,
-        x: e.clientX,
-        y: e.clientY,
-      })
-      ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+        cancelResetAnimation()
+        activePointers.current.push({
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+        })
+        ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
 
-      if (activePointers.current.length === 1) {
-        if (e.button !== 0) {
-          activePointers.current = []
-          return
+        if (activePointers.current.length === 1) {
+          isPanning.current = true
+          panStart.current = { x: e.clientX, y: e.clientY }
+        } else if (activePointers.current.length === 2) {
+          isPanning.current = false
+          const p1 = activePointers.current[0]
+          const p2 = activePointers.current[1]
+          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y)
+          initialDistance.current = dist
+          initialScale.current = transformRef.current.scale
+
+          const rect = canvasRef.current?.getBoundingClientRect()
+          const mx = (p1.x + p2.x) / 2 - (rect?.left ?? 0)
+          const my = (p1.y + p2.y) / 2 - (rect?.top ?? 0)
+          const { width, height } = sizeRef.current
+          const drawingArea = getDrawingArea(
+            width,
+            height,
+            sidebarOpenRef.current
+          )
+          const centerX = drawingArea.centerX
+          const centerY = drawingArea.centerY
+
+          const mxLocal = mx - centerX
+          const myLocal = my - centerY
+
+          initialPinchCanvasPoint.current = {
+            x: (mxLocal - transformRef.current.x) / transformRef.current.scale,
+            y: (myLocal - transformRef.current.y) / transformRef.current.scale,
+          }
         }
-        isPanning.current = true
-        panStart.current = { x: e.clientX, y: e.clientY }
-      } else if (activePointers.current.length === 2) {
-        isPanning.current = false
-        const p1 = activePointers.current[0]
-        const p2 = activePointers.current[1]
-        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y)
-        initialDistance.current = dist
-        initialScale.current = transformRef.current.scale
-
-        const mx = (p1.x + p2.x) / 2
-        const my = (p1.y + p2.y) / 2
-        const { width, height } = sizeRef.current
-        const drawingArea = getDrawingArea(
-          width,
-          height,
-          sidebarOpenRef.current
-        )
-        const centerX = drawingArea.centerX
-        const centerY = drawingArea.centerY
-
-        const mxLocal = mx - centerX
-        const myLocal = my - centerY
-
-        initialPinchCanvasPoint.current = {
-          x: (mxLocal - transformRef.current.x) / transformRef.current.scale,
-          y: (myLocal - transformRef.current.y) / transformRef.current.scale,
-        }
-      }
-    }, [])
+      },
+      [cancelResetAnimation]
+    )
 
     const handlePointerMove = useCallback(
       (e: React.PointerEvent) => {
@@ -676,8 +731,9 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
               Math.min(20, initialScale.current * factor)
             )
 
-            const mx = (p1.x + p2.x) / 2
-            const my = (p1.y + p2.y) / 2
+            const rect = canvasRef.current?.getBoundingClientRect()
+            const mx = (p1.x + p2.x) / 2 - (rect?.left ?? 0)
+            const my = (p1.y + p2.y) / 2 - (rect?.top ?? 0)
             const { width, height } = sizeRef.current
             const drawingArea = getDrawingArea(
               width,
@@ -695,7 +751,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
             const nextY = myLocal - cp.y * scale
 
             transformRef.current = { x: nextX, y: nextY, scale }
-            setShowReset(scale !== 1 || nextX !== 0 || nextY !== 0)
+            updateShowReset(scale !== 1 || nextX !== 0 || nextY !== 0)
             scheduleFrame()
           }
         } else if (isPanning.current && pointers.length === 1) {
@@ -704,11 +760,11 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
           panStart.current = { x: e.clientX, y: e.clientY }
           const tf = transformRef.current
           transformRef.current = { ...tf, x: tf.x + dx, y: tf.y + dy }
-          setShowReset(true)
+          updateShowReset(true)
           scheduleFrame()
         }
       },
-      [scheduleFrame]
+      [scheduleFrame, updateShowReset]
     )
 
     const handlePointerUp = useCallback((e: React.PointerEvent) => {
@@ -733,6 +789,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
     }, [])
 
     const resetView = useCallback(() => {
+      cancelResetAnimation()
       const tf = transformRef.current
       const startX = tf.x
       const startY = tf.y
@@ -752,21 +809,20 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         }
 
         if (t < 1) {
-          requestAnimationFrame(animateReset)
+          resetRafRef.current = requestAnimationFrame(animateReset)
         } else {
+          resetRafRef.current = null
           transformRef.current = { x: 0, y: 0, scale: 1 }
-          setShowReset(false)
+          updateShowReset(false)
         }
 
-        if (stateRef.current.isAnimating) {
-          drawFrame()
-        } else {
+        if (!stateRef.current.isAnimating) {
           drawFrame()
         }
       }
 
-      requestAnimationFrame(animateReset)
-    }, [drawFrame])
+      resetRafRef.current = requestAnimationFrame(animateReset)
+    }, [cancelResetAnimation, drawFrame, updateShowReset])
 
     return (
       <div
@@ -808,6 +864,7 @@ const OrbisCanvas = forwardRef<OrbisCanvasHandle, OrbisCanvasProps>(
         {showReset && (
           <div className="absolute right-4 bottom-4">
             <button
+              type="button"
               onClick={resetView}
               aria-label="Reset view"
               className="rounded-lg border border-black/10 bg-white/90 p-2 text-neutral-800 shadow-md backdrop-blur-md transition-colors hover:bg-neutral-100 dark:border-white/25 dark:bg-zinc-800/90 dark:text-white/90 dark:hover:bg-zinc-700"

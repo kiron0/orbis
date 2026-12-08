@@ -1,6 +1,13 @@
 "use client"
 
-import { Suspense, useEffect, useRef, useState } from "react"
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { siteConfig } from "@/config"
@@ -11,6 +18,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ControlPanel } from "@/components/control-panel"
 import type { OrbisCanvasHandle } from "@/components/orbis-canvas"
 import OrbisCanvas from "@/components/orbis-canvas"
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect
 
 function OrbisSkeleton() {
   return (
@@ -62,12 +72,17 @@ function OrbisApp() {
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme !== "light"
 
-  useEffect(() => {
-    const isMobile = window.matchMedia("(max-width: 639px)").matches
-    if (isMobile) {
-      requestAnimationFrame(() => {
-        setSidebarOpen(false)
-      })
+  useIsomorphicLayoutEffect(() => {
+    if (window.matchMedia("(max-width: 639px)").matches) {
+      setSidebarOpen(false)
+    }
+  }, [])
+
+  const handleExport = useCallback((format: "png" | "svg") => {
+    if (format === "png") {
+      canvasRef.current?.exportPNG()
+    } else {
+      canvasRef.current?.exportSVG()
     }
   }, [])
 
@@ -89,11 +104,7 @@ function OrbisApp() {
           {...orbis}
           open={sidebarOpen}
           onOpenChange={setSidebarOpen}
-          onExport={(format) =>
-            format === "png"
-              ? canvasRef.current?.exportPNG()
-              : canvasRef.current?.exportSVG()
-          }
+          onExport={handleExport}
         />
       )}
     </div>

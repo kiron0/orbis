@@ -12,17 +12,18 @@ interface PresetButtonProps {
   onSelect: (preset: PatternPreset) => void
 }
 
+const PREVIEW_SIZE = 48
+
 function drawPatternPreview(canvas: HTMLCanvasElement, k: number, n: number) {
   const ctx = canvas.getContext("2d")
   if (!ctx) return
 
-  const dpr = window.devicePixelRatio || 1
-  const size = canvas.offsetWidth
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const size = PREVIEW_SIZE
   canvas.width = size * dpr
   canvas.height = size * dpr
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-  ctx.fillStyle = "rgba(0, 0, 0, 0)"
   ctx.clearRect(0, 0, size, size)
 
   const cx = size / 2
@@ -73,28 +74,14 @@ export const PresetButton = memo(function PresetButton({
     const canvas = canvasRef.current
     if (!canvas) return
 
-    setIsPainted(false)
-
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect
-        if (width > 0 && height > 0) {
-          const previewN = Math.min(preset.n, 80)
-          drawPatternPreview(canvas, preset.k, previewN)
-          setIsPainted(true)
-        }
-      }
-    })
-
-    observer.observe(canvas)
-
-    return () => {
-      observer.disconnect()
-    }
+    const previewN = Math.min(preset.n, 80)
+    drawPatternPreview(canvas, preset.k, previewN)
+    setIsPainted(true)
   }, [preset.k, preset.n])
 
   return (
     <button
+      type="button"
       onClick={() => onSelect(preset)}
       className={cn(
         "group relative flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-all duration-200",

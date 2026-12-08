@@ -5,6 +5,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react"
 import { useSearchParams } from "next/navigation"
@@ -62,14 +63,20 @@ function removeStoredCustomization() {
 
 export function useOrbis() {
   const searchParams = useSearchParams()
-  const share = parseShareLocation(searchParams)
+  const share = useMemo(() => parseShareLocation(searchParams), [searchParams])
   const shareToken = share.mode === "loading" ? share.token : null
   const [mode, setMode] = useState<"edit" | "loading" | "preview" | "invalid">(
     share.mode === "edit" ? "loading" : share.mode
   )
 
   const [state, setState] = useState<OrbisState>(DEFAULT_STATE)
+  const stateRef = useRef(state)
   const [storageReady, setStorageReady] = useState(false)
+  const lastSavedRef = useRef<string | null>(null)
+
+  useIsomorphicLayoutEffect(() => {
+    stateRef.current = state
+  }, [state])
 
   useIsomorphicLayoutEffect(() => {
     if (share.mode !== "edit") return
@@ -79,12 +86,21 @@ export function useOrbis() {
       if (saved) {
         const parsed = sharedStateSchema.safeParse(JSON.parse(saved))
         if (parsed.success) {
+          const normalized = JSON.stringify(
+            toSharedState({ ...DEFAULT_STATE, ...parsed.data })
+          )
+          lastSavedRef.current =
+            normalized === DEFAULT_SHARED_STATE ? null : normalized
           setState((current) => ({ ...current, ...parsed.data }))
         } else {
+          lastSavedRef.current = DEFAULT_SHARED_STATE
           removeStoredCustomization()
         }
+      } else {
+        lastSavedRef.current = DEFAULT_SHARED_STATE
       }
     } catch {
+      lastSavedRef.current = DEFAULT_SHARED_STATE
       removeStoredCustomization()
     } finally {
       setStorageReady(true)
@@ -92,20 +108,60 @@ export function useOrbis() {
     }
   }, [share.mode])
 
+  const {
+    k,
+    n,
+    colorStart,
+    colorEnd,
+    opacity,
+    lineWidth,
+    glowEnabled,
+    glowIntensity,
+    showPoints,
+    showCircle,
+  } = state
+
   useEffect(() => {
     if (mode !== "edit" || !storageReady) return
 
-    const saved = JSON.stringify(toSharedState(state))
+    const saved = JSON.stringify({
+      k,
+      n,
+      colorStart,
+      colorEnd,
+      opacity,
+      lineWidth,
+      glowEnabled,
+      glowIntensity,
+      showPoints,
+      showCircle,
+    })
+    if (saved === lastSavedRef.current) return
+
     try {
       if (saved === DEFAULT_SHARED_STATE) {
         removeStoredCustomization()
       } else {
         localStorage.setItem(ORBIS_STORAGE_KEY, saved)
       }
+      lastSavedRef.current = saved
     } catch {
       // Keep editor usable when browser storage is unavailable.
     }
-  }, [mode, state, storageReady])
+  }, [
+    mode,
+    storageReady,
+    k,
+    n,
+    colorStart,
+    colorEnd,
+    opacity,
+    lineWidth,
+    glowEnabled,
+    glowIntensity,
+    showPoints,
+    showCircle,
+  ])
 
   const setK = useCallback((k: number) => {
     setState((prev) => ({ ...prev, k }))
@@ -165,19 +221,20 @@ export function useOrbis() {
   }, [])
 
   const resetCustomization = useCallback(() => {
+    lastSavedRef.current = DEFAULT_SHARED_STATE
     setState(DEFAULT_STATE)
     removeStoredCustomization()
   }, [])
 
-  const shareUrl = useMemo(
-    () => async (title: string) => {
-      const token = await createShareToken(toSharedState(state), title)
-      const url = `${window.location.origin}${window.location.pathname}?share=${token}`
-      await navigator.clipboard.writeText(url)
-      return url
-    },
-    [state]
-  )
+  const shareUrl = useCallback(async (title: string) => {
+    if (!navigator.clipboard?.writeText) {
+      throw new Error("Clipboard access is unavailable")
+    }
+    const token = await createShareToken(toSharedState(stateRef.current), title)
+    const url = `${window.location.origin}${window.location.pathname}?share=${token}`
+    await navigator.clipboard.writeText(url)
+    return url
+  }, [])
 
   const onKChange = useCallback((k: number) => {
     setState((prev) => (prev.isAnimating ? { ...prev, k } : prev))

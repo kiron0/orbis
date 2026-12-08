@@ -87,8 +87,10 @@ function ThemeVeilProvider({ children }: { children: React.ReactNode }) {
     [resolvedTheme, setTheme]
   )
 
+  const contextValue = React.useMemo(() => ({ toggleTheme }), [toggleTheme])
+
   return (
-    <ThemeContext.Provider value={{ toggleTheme }}>
+    <ThemeContext.Provider value={contextValue}>
       {children}
       <ThemeVeil transition={transition} />
     </ThemeContext.Provider>

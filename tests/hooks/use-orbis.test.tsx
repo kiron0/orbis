@@ -87,4 +87,27 @@ describe("useOrbis local customization", () => {
     expect(editModeKValues).toContain(3.5)
     expect(editModeKValues).not.toContain(2)
   })
+
+  test("does not rewrite localStorage when only animation state changes", async () => {
+    localStorage.setItem(ORBIS_STORAGE_KEY, JSON.stringify(savedCustomization))
+    const setItemSpy = vi.spyOn(localStorageMock, "setItem")
+    const removeItemSpy = vi.spyOn(localStorageMock, "removeItem")
+
+    const { result } = renderHook(() => useOrbis())
+    await waitFor(() => expect(result.current.state.k).toBe(3.5))
+
+    setItemSpy.mockClear()
+    removeItemSpy.mockClear()
+
+    act(() => {
+      result.current.toggleAnimation()
+      result.current.setAnimationSpeed(0.01)
+    })
+
+    expect(setItemSpy).not.toHaveBeenCalled()
+    expect(removeItemSpy).not.toHaveBeenCalled()
+
+    setItemSpy.mockRestore()
+    removeItemSpy.mockRestore()
+  })
 })

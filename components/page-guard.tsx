@@ -10,7 +10,15 @@ export function PageGuard() {
 
     const preventGestureZoom = (event: Event) => event.preventDefault()
 
-    const preventContextMenu = (event: MouseEvent) => event.preventDefault()
+    const preventContextMenu = (event: MouseEvent) => {
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest("input, textarea, a")
+      ) {
+        return
+      }
+      event.preventDefault()
+    }
 
     document.addEventListener("wheel", preventTrackpadZoom, { passive: false })
     document.addEventListener("gesturestart", preventGestureZoom, {

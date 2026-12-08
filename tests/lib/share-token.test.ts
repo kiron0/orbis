@@ -131,4 +131,21 @@ describe("share token", () => {
 
     expect(await verifyShareToken(legacyToken)).toBeNull()
   })
+
+  test("preserves 3-decimal multiplier precision", async () => {
+    for (const k of [1.618, 2.618]) {
+      const token = await createShareToken({ ...state, k }, `Preset ${k}`)
+      const result = await verifyShareToken(token)
+      expect(result).not.toBeNull()
+      expect(result!.state.k).toBe(k)
+    }
+  })
+
+  test("rejects non-canonical base64 tokens", async () => {
+    const token = await createShareToken(state, "My design")
+    expect(await verifyShareToken(`${token} `)).toBeNull()
+    expect(await verifyShareToken(` ${token}`)).toBeNull()
+    expect(await verifyShareToken(token.replace(/-/g, "+") + "+")).toBeNull()
+    expect(await verifyShareToken(`${token}/`)).toBeNull()
+  })
 })

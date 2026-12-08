@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useCallback, useRef, useState } from "react"
+import { memo, useCallback, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import { siteConfig } from "@/config"
 import {
@@ -139,20 +139,24 @@ function SidebarTabShape({ className, style }: SidebarTabShapeProps) {
 }
 
 interface StepperInputProps {
+  label: string
   value: number
   onChange: (value: number) => void
   min: number
   max: number
   defaultStep: number
+  allowDecimal?: boolean
   formatStep?: (v: number) => string
 }
 
 function StepperInput({
+  label,
   value,
   onChange,
   min,
   max,
   defaultStep,
+  allowDecimal = true,
   formatStep,
 }: StepperInputProps) {
   const fmt = formatStep ?? ((v: number) => String(v))
@@ -160,7 +164,7 @@ function StepperInput({
   const [rawText, setRawText] = useState(fmt(defaultStep))
   const inputRef = useRef<HTMLInputElement>(null)
   const composingRef = useRef(false)
-  const maxLength = String(max).length + 4
+  const maxLength = String(max).length + (allowDecimal ? 4 : 0)
 
   const trimmed = rawText.trim()
   const parsedStep =
@@ -179,8 +183,9 @@ function StepperInput({
     }
     const parsed = parseFloat(t)
     if (!Number.isNaN(parsed) && Number.isFinite(parsed) && parsed >= 0) {
-      setStepAmount(parsed)
-      setRawText(t)
+      const normalized = allowDecimal ? parsed : Math.round(parsed)
+      setStepAmount(normalized)
+      setRawText(allowDecimal ? t : String(normalized))
     } else {
       setRawText(fmt(stepAmount))
     }
@@ -190,6 +195,7 @@ function StepperInput({
     <div className="flex items-center gap-1">
       <button
         type="button"
+        aria-label={`Decrease ${label}`}
         disabled={!canDec}
         onClick={() => {
           const next = Math.round((value - step) * 100) / 100
@@ -202,7 +208,8 @@ function StepperInput({
       <input
         ref={inputRef}
         type="text"
-        inputMode="decimal"
+        aria-label={`${label} step`}
+        inputMode={allowDecimal ? "decimal" : "numeric"}
         value={rawText}
         maxLength={maxLength}
         onCompositionStart={() => {
@@ -215,14 +222,14 @@ function StepperInput({
         onChange={(e) => {
           if (composingRef.current) return
           const raw = e.target.value
-          if (!/^[\d.]*$/.test(raw)) {
-            e.target.value = raw.replace(/[^\d.]/g, "")
-            return
-          }
+          const pattern = allowDecimal ? /^[\d.]*$/ : /^\d*$/
+          if (!pattern.test(raw)) return
           if (raw.length > maxLength) return
-          const dotIdx = raw.indexOf(".")
-          if (dotIdx !== -1 && raw.length - dotIdx > 3) return
-          if ((raw.match(/\./g) ?? []).length > 1) return
+          if (allowDecimal) {
+            const dotIdx = raw.indexOf(".")
+            if (dotIdx !== -1 && raw.length - dotIdx > 3) return
+            if ((raw.match(/\./g) ?? []).length > 1) return
+          }
           const parsed = parseFloat(raw)
           if (
             raw !== "" &&
@@ -246,6 +253,7 @@ function StepperInput({
       />
       <button
         type="button"
+        aria-label={`Increase ${label}`}
         disabled={!canInc}
         onClick={() => {
           const next = Math.round((value + step) * 100) / 100
@@ -289,6 +297,16 @@ export const ControlPanel = memo(function ControlPanel({
   const [showPresets, setShowPresets] = useState(true)
   const [mobileSection, setMobileSection] = useState<MobileSection>("create")
 
+  const uniquePresets = useMemo(
+    () =>
+      Array.from(
+        new Map(
+          presets.map((preset) => [`${preset.k}-${preset.n}`, preset])
+        ).values()
+      ),
+    [presets]
+  )
+
   const updateShareTitle = (title: string) => {
     setCustomShareTitle(title.slice(0, MAX_SHARE_TITLE_LENGTH))
   }
@@ -321,6 +339,7 @@ export const ControlPanel = memo(function ControlPanel({
       <SheetTrigger asChild>
         <button
           id="panel-toggle"
+          type="button"
           aria-label="Open controls"
           className={cn(
             "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-[60] flex h-12 -translate-x-1/2 items-center justify-center gap-2 rounded-full border border-white/20 bg-zinc-900/90 px-5 text-xs font-medium text-white shadow-xl shadow-black/40 backdrop-blur-xl outline-none focus:outline-none sm:top-1/2 sm:bottom-auto sm:left-0 sm:h-[81px] sm:w-[29px] sm:-translate-x-0 sm:-translate-y-1/2 sm:gap-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:text-neutral-800 sm:shadow-none sm:drop-shadow-md sm:backdrop-blur-none dark:sm:text-white",
@@ -350,6 +369,7 @@ export const ControlPanel = memo(function ControlPanel({
       >
         <SheetClose asChild>
           <button
+            type="button"
             aria-label="Close controls"
             className="absolute z-[60] hidden h-[81px] w-[29px] items-center justify-center bg-transparent text-neutral-800 outline-none focus:outline-none sm:top-1/2 sm:left-full sm:-ml-px sm:flex sm:-translate-y-1/2 dark:text-white"
           >
@@ -368,6 +388,7 @@ export const ControlPanel = memo(function ControlPanel({
             <ThemeToggle />
             <SheetClose asChild>
               <button
+                type="button"
                 aria-label="Close"
                 className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 bg-neutral-50 text-neutral-600 dark:border-white/15 dark:bg-white/[0.06] dark:text-white"
               >
@@ -431,6 +452,7 @@ export const ControlPanel = memo(function ControlPanel({
                 step={0.01}
               />
               <StepperInput
+                label="Multiplier"
                 value={state.k}
                 onChange={setK}
                 min={0}
@@ -469,17 +491,22 @@ export const ControlPanel = memo(function ControlPanel({
                 step={1}
               />
               <StepperInput
+                label="Points"
                 value={state.n}
                 onChange={(v) => setN(Math.round(v))}
                 min={2}
                 max={1000}
                 defaultStep={1}
+                allowDecimal={false}
               />
             </div>
             <div className={cn(mobileSection !== "create" && "max-sm:hidden")}>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <button className="flex w-full items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/75 dark:hover:bg-white/[0.06] dark:hover:text-white/90">
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-white/75 dark:hover:bg-white/[0.06] dark:hover:text-white/90"
+                  >
                     <RotateCcw className="h-3 w-3" />
                     Reset customization
                   </button>
@@ -515,6 +542,7 @@ export const ControlPanel = memo(function ControlPanel({
               </h2>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={toggleAnimation}
                   className={cn(
                     "flex flex-1 items-center justify-center gap-2 rounded-lg border py-2 text-xs transition-all",
@@ -575,7 +603,7 @@ export const ControlPanel = memo(function ControlPanel({
                 </div>
               )}
             </div>
-            <Separator className="bg-black/10 max-sm:hidden dark:bg-white/[0.06]" />{" "}
+            <Separator className="bg-black/10 max-sm:hidden dark:bg-white/[0.06]" />
             <div
               className={cn(
                 "space-y-3",
@@ -604,6 +632,8 @@ export const ControlPanel = memo(function ControlPanel({
                     {COLOR_PALETTES.map((palette) => (
                       <button
                         key={palette.name}
+                        type="button"
+                        aria-label={palette.name}
                         onClick={() => {
                           setColorStart(palette.start)
                           setColorEnd(palette.end)
@@ -622,6 +652,8 @@ export const ControlPanel = memo(function ControlPanel({
                       />
                     ))}
                     <button
+                      type="button"
+                      aria-label="Random color palette"
                       onClick={() => {
                         setColorStart(randomHex())
                         setColorEnd(randomHex())
@@ -822,14 +854,7 @@ export const ControlPanel = memo(function ControlPanel({
               </div>
               {showPresets && (
                 <div className="grid grid-cols-3 gap-2">
-                  {Array.from(
-                    new Map(
-                      presets.map((preset) => [
-                        `${preset.k}-${preset.n}`,
-                        preset,
-                      ])
-                    ).values()
-                  ).map((preset) => (
+                  {uniquePresets.map((preset) => (
                     <PresetButton
                       key={preset.name}
                       preset={preset}
@@ -874,6 +899,7 @@ export const ControlPanel = memo(function ControlPanel({
                     </p>
                   </div>
                   <button
+                    type="button"
                     onClick={handleShare}
                     disabled={!shareTitleValid}
                     className="flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 py-2 text-xs font-medium text-cyan-500 hover:bg-cyan-500/20 disabled:pointer-events-none disabled:opacity-50 dark:text-cyan-400"
@@ -895,6 +921,7 @@ export const ControlPanel = memo(function ControlPanel({
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <button
+                    type="button"
                     onClick={() => onExport("png")}
                     className="flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"
                   >
@@ -902,6 +929,7 @@ export const ControlPanel = memo(function ControlPanel({
                     PNG Image
                   </button>
                   <button
+                    type="button"
                     onClick={() => onExport("svg")}
                     className="flex items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"
                   >
@@ -931,7 +959,10 @@ export const ControlPanel = memo(function ControlPanel({
         <div className="hidden gap-2 border-t border-black/10 p-4 sm:flex dark:border-white/[0.06]">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2.5 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white">
+              <button
+                type="button"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2.5 text-xs text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"
+              >
                 <Download className="h-3.5 w-3.5" />
                 Export
                 <ChevronDown className="h-3 w-3" />
@@ -951,7 +982,10 @@ export const ControlPanel = memo(function ControlPanel({
 
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <button className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2.5 text-xs text-neutral-600 transition-all hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white">
+              <button
+                type="button"
+                className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-black/10 bg-neutral-50 py-2.5 text-xs text-neutral-600 transition-all hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"
+              >
                 <Share2 className="h-3.5 w-3.5" />
                 Share
               </button>

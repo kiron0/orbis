@@ -24,10 +24,12 @@ export function ThemeToggle() {
   if (!isMounted) {
     return (
       <button
+        type="button"
         className="text-primary bg-primary/5 hover:bg-primary/10 cursor-pointer rounded-lg p-2 transition-colors"
         aria-label="Toggle theme"
         disabled
       >
+        <span className="block h-4 w-4" aria-hidden="true" />
         <span className="sr-only">Toggle theme</span>
       </button>
     )
@@ -35,7 +37,9 @@ export function ThemeToggle() {
 
   return (
     <button
+      type="button"
       onClick={handleToggle}
+      aria-label="Toggle theme"
       className="text-primary bg-primary/5 hover:bg-primary/10 cursor-pointer rounded-lg p-2 transition-colors"
     >
       <SunIcon className="hidden h-4 w-4 dark:block" />

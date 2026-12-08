@@ -27,7 +27,12 @@ function base64urlEncode(data: Uint8Array): string {
 }
 
 function base64urlDecode(encoded: string): Uint8Array {
-  const padded = encoded.replace(/-/g, "+").replace(/_/g, "/")
+  if (!/^[A-Za-z0-9_-]+$/.test(encoded)) {
+    throw new Error("Invalid base64url token")
+  }
+  const padLength = (4 - (encoded.length % 4)) % 4
+  const padded =
+    encoded.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat(padLength)
   const binary = atob(padded)
   const bytes = new Uint8Array(binary.length)
   for (let index = 0; index < binary.length; index++) {
@@ -101,14 +106,15 @@ function decodeState(bytes: Uint8Array): SharedPattern | null {
   const lineWidth = Math.round((bytes[13] / 50) * 10) / 10
   const glowIntensity = bytes[14]
   const flags = bytes[15]
+  if ((flags & ~7) !== 0) return null
 
   const state: SharedState = {
-    k: Math.round(k * 100) / 100,
+    k: Math.round(k * 1000) / 1000,
     n,
     colorStart,
     colorEnd,
-    opacity: Math.max(0.05, opacity),
-    lineWidth: Math.max(0.2, lineWidth),
+    opacity,
+    lineWidth,
     glowEnabled: (flags & 1) !== 0,
     glowIntensity,
     showPoints: (flags & 2) !== 0,
@@ -125,26 +131,42 @@ function decodeState(bytes: Uint8Array): SharedPattern | null {
   return { title: titleResult.data, state: stateResult.data }
 }
 
+let cachedKey: { secret: string; keyPromise: Promise<CryptoKey> } | null = null
+
 async function deriveKey(secret: string): Promise<CryptoKey> {
-  const keyMaterial = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    "HKDF",
-    false,
-    ["deriveKey"]
-  )
-  return crypto.subtle.deriveKey(
-    {
-      name: "HKDF",
-      hash: "SHA-256",
-      salt: new TextEncoder().encode("orbis-share-v1"),
-      info: new TextEncoder().encode("aes-gcm-key"),
-    },
-    keyMaterial,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"]
-  )
+  if (cachedKey?.secret === secret) {
+    return cachedKey.keyPromise
+  }
+
+  const keyPromise = (async () => {
+    const keyMaterial = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(secret),
+      "HKDF",
+      false,
+      ["deriveKey"]
+    )
+    return crypto.subtle.deriveKey(
+      {
+        name: "HKDF",
+        hash: "SHA-256",
+        salt: new TextEncoder().encode("orbis-share-v1"),
+        info: new TextEncoder().encode("aes-gcm-key"),
+      },
+      keyMaterial,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    )
+  })().catch((error) => {
+    if (cachedKey?.keyPromise === keyPromise) {
+      cachedKey = null
+    }
+    throw error
+  })
+
+  cachedKey = { secret, keyPromise }
+  return keyPromise
 }
 
 export async function createShareToken(
